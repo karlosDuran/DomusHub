@@ -7,9 +7,9 @@ interface ThemeContextValue {
   toggleTheme: () => void;
 }
 
-const STORAGE_KEY = 'casahub_theme_v2';
-// Committed Midnight-Blue Enamel header in both themes so status bar always matches top chrome
-const SHELL_CHROME = '#0b1230';
+const STORAGE_KEY = 'casahub_theme_v3';
+const LIGHT_CHROME = '#f3f2ee';
+const DARK_CHROME = '#0b0b0d';
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
@@ -18,7 +18,7 @@ function resolveInitialTheme(): Theme {
   if (saved === 'dark' || saved === 'light') {
     return saved;
   }
-  // Mapa Nocturno defaults to midnight-blue enamel dark mode
+  // Studio Obsidian dark mode is the default
   return 'dark';
 }
 
@@ -33,8 +33,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       root.classList.remove('dark');
     }
 
+    const chromeColor = theme === 'dark' ? DARK_CHROME : LIGHT_CHROME;
     document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
-      meta.setAttribute('content', SHELL_CHROME);
+      meta.setAttribute('content', chromeColor);
     });
   }, [theme]);
 

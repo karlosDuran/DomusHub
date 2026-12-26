@@ -66,7 +66,6 @@ export function LoginPage() {
 
   return (
     <div className="min-h-[100dvh] text-ink flex flex-col px-5 sm:px-8 py-5 safe-top safe-bottom">
-      {/* Top Bar */}
       <div className="w-full max-w-2xl mx-auto flex items-center justify-between">
         {selected ? (
           <button
@@ -75,29 +74,28 @@ export function LoginPage() {
               setSelected(null);
               setError(null);
             }}
-            className="pressable min-h-[44px] px-3 -ml-2 rounded-xl flex items-center gap-2 text-[14px] font-semibold text-ink-muted hover:bg-subtle hover:text-ink cursor-pointer"
+            className="pressable min-h-[44px] px-3 -ml-2 rounded-xl flex items-center gap-2 text-[14px] font-medium text-ink-muted hover:bg-subtle hover:text-ink cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Perfiles</span>
           </button>
         ) : (
           <div className="flex items-center gap-2.5 min-h-[44px]">
-            <img src="/favicon.svg" alt="" className="w-8 h-8 rounded-lg" />
-            <span className="font-bold text-[17px] tracking-[-0.02em]">CasaHub</span>
+            <img src="/favicon.svg" alt="" className="w-7 h-7 rounded-lg" />
+            <span className="font-semibold text-[16px] tracking-[-0.02em]">CasaHub</span>
           </div>
         )}
 
         <button
           type="button"
           onClick={toggleTheme}
-          aria-label="Cambiar modo nocturno o diurno"
+          aria-label="Cambiar modo claro u oscuro"
           className="pressable w-10 h-10 rounded-xl flex items-center justify-center text-ink-muted hover:bg-subtle hover:text-ink cursor-pointer"
         >
           {theme === 'dark' ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
         </button>
       </div>
 
-      {/* Centered Stage */}
       <div className="flex-1 flex flex-col items-center justify-center w-full max-w-2xl mx-auto py-8">
         <LayoutGroup>
           <AnimatePresence mode="popLayout" initial={false}>
@@ -110,25 +108,19 @@ export function LoginPage() {
                 transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
                 className="w-full space-y-8"
               >
-                <div className="text-center space-y-2">
-                  <div className="w-24 mx-auto grid grid-cols-4 gap-1 h-[3px] mb-4">
-                    <span className="rounded-full bg-sig-cobalt" />
-                    <span className="rounded-full bg-sig-green" />
-                    <span className="rounded-full bg-sig-amber" />
-                    <span className="rounded-full bg-sig-scarlet" />
-                  </div>
-                  <h1 className="text-[28px] sm:text-[34px] font-bold tracking-[-0.03em] text-ink leading-tight">
+                <div className="text-center space-y-1.5">
+                  <h1 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.03em] text-ink leading-tight">
                     ¿Quién entra hoy?
                   </h1>
                   <p className="text-[15px] text-ink-muted">
-                    Selecciona tu perfil para abrir CasaHub.
+                    Elige tu perfil para abrir CasaHub.
                   </p>
                 </div>
 
                 {loadingProfiles ? (
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                     {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-                      <div key={n} className="h-[142px] rounded-2xl bg-subtle/60 animate-pulse" />
+                      <div key={n} className="h-[138px] rounded-2xl bg-subtle/70 animate-pulse" />
                     ))}
                   </div>
                 ) : (
@@ -149,7 +141,7 @@ export function LoginPage() {
                           setError(null);
                           setResetSignal((n) => n + 1);
                         }}
-                        className="surface-card-interactive p-4 rounded-2xl flex flex-col items-center justify-center gap-3 min-h-[142px] cursor-pointer"
+                        className="surface-card-interactive p-4 rounded-2xl flex flex-col items-center justify-center gap-3 min-h-[138px] cursor-pointer"
                       >
                         <Avatar
                           initials={p.avatarInitials}
@@ -163,8 +155,8 @@ export function LoginPage() {
                             {p.name}
                           </div>
                           {p.role === 'ADMIN' && (
-                            <div className="text-[11px] font-semibold text-sig-cobalt mt-0.5">
-                              Admin
+                            <div className="text-[11px] font-medium text-ink-subtle mt-0.5">
+                              Administrador
                             </div>
                           )}
                         </div>
@@ -197,7 +189,7 @@ export function LoginPage() {
                       layoutId={`login-avatar-${selected.id}`}
                       showDot
                     />
-                    <h1 className="text-[22px] font-bold tracking-[-0.025em] text-ink">
+                    <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-ink">
                       {selected.name}
                     </h1>
                   </div>

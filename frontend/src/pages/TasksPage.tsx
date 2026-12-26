@@ -234,7 +234,7 @@ export function TasksPage() {
               onClick={() => setFilter('all')}
               className={`pressable min-h-[38px] px-3.5 rounded-full text-[13px] font-semibold border shrink-0 cursor-pointer tabular-nums ${
                 filter === 'all'
-                  ? 'bg-accent text-white border-accent'
+                  ? 'bg-accent text-accent-fg border-accent'
                   : 'bg-surface border-line text-ink-muted hover:text-ink hover:border-line-strong'
               }`}
             >
@@ -246,7 +246,7 @@ export function TasksPage() {
               onClick={() => setFilter('mine')}
               className={`pressable min-h-[38px] px-3.5 rounded-full text-[13px] font-semibold border shrink-0 cursor-pointer tabular-nums ${
                 filter === 'mine'
-                  ? 'bg-accent text-white border-accent'
+                  ? 'bg-accent text-accent-fg border-accent'
                   : 'bg-surface border-line text-ink-muted hover:text-ink hover:border-line-strong'
               }`}
             >

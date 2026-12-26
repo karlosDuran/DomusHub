@@ -12,7 +12,6 @@
   --color-elevated: var(--bg-elevated);
   --color-subtle: var(--bg-subtle);
   --color-hover: var(--bg-hover);
-  --color-shell: var(--bg-shell);
 
   --color-line: var(--border-subtle);
   --color-line-strong: var(--border-strong);
@@ -26,6 +25,9 @@
   --color-accent-soft: var(--accent-soft);
   --color-accent-soft-ink: var(--accent-soft-ink);
   --color-accent-fg: var(--accent-foreground);
+
+  --color-focal: var(--focal);
+  --color-focal-soft: var(--focal-soft);
 
   --color-sig-cobalt: var(--line-cobalt);
   --color-sig-green: var(--line-green);
@@ -56,7 +58,7 @@
     color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    caret-color: var(--accent);
+    caret-color: var(--text-primary);
   }
 
   ::selection {
@@ -89,7 +91,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--text-primary);
     outline-offset: 2px;
   }
 
@@ -100,19 +102,20 @@
 }
 
 /* ============================================================================
-   Fired Midnight-Blue Enamel Studio Backdrop (Light & Dark)
+   Hand-Crafted Atmospheric Studio Ground
    ============================================================================ */
-.enamel-backdrop {
+.studio-backdrop {
   position: relative;
   isolation: isolate;
   background-color: var(--bg-canvas);
   background-image:
-    radial-gradient(ellipse 85% 48% at 50% -12%, var(--enamel-glow-a), transparent 68%),
-    radial-gradient(ellipse 52% 40% at 88% 12%, var(--enamel-glow-b), transparent 65%);
+    radial-gradient(ellipse 80% 52% at 50% -10%, var(--studio-light-a), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 12% 18%, var(--studio-light-b), transparent 68%),
+    radial-gradient(ellipse 50% 45% at 90% 8%, var(--studio-light-c), transparent 65%);
   background-attachment: fixed;
 }
 
-.enamel-backdrop::before {
+.studio-backdrop::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -123,7 +126,7 @@
 }
 
 /* ============================================================================
-   Enamel Surfaces & Porcelain Hairline Frames
+   Three-Plane Physical Surfaces
    ============================================================================ */
 .surface-card {
   background: var(--bg-surface);
@@ -159,24 +162,22 @@
   transform: scale(0.982);
 }
 
-/* Committed Midnight Enamel Shell (Rail, Sidebar, Mobile Bar & Dock) */
-.enamel-shell {
-  background: var(--bg-shell-glass);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  color: #f8faff;
-}
-
-.enamel-dock {
-  background: var(--bg-shell-glass);
-  backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  border: 1px solid var(--border-shell);
+/* Frosted Translucent Navigation Dock & Chrome */
+.glass-dock {
+  background: var(--bg-glass);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-dock);
-  color: #f8faff;
 }
 
-/* Physical Keycaps for PIN */
+.glass-bar {
+  background: var(--bg-glass);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+}
+
+/* Physical Keycap for PIN Pad */
 .keycap {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
@@ -191,17 +192,17 @@
 @media (hover: hover) and (pointer: fine) {
   .keycap:hover:not(:disabled) {
     background: var(--bg-elevated);
-    border-color: var(--accent);
+    border-color: var(--border-strong);
   }
 }
 
 .keycap:active:not(:disabled) {
   transform: translateY(1px) scale(0.955);
-  background: var(--accent-soft);
-  border-color: var(--accent);
+  background: var(--bg-subtle);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
-/* Safe Areas & Tabular Rhythm */
+/* Safe Areas & Numeric Tabular Rhythm */
 .safe-top {
   padding-top: env(safe-area-inset-top, 0px);
 }
@@ -228,11 +229,11 @@
 
 @keyframes pulse-live {
   0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.86); }
+  50% { opacity: 0.45; transform: scale(0.85); }
 }
 
 .live-dot {
-  animation: pulse-live 2.6s ease-in-out infinite;
+  animation: pulse-live 2.8s ease-in-out infinite;
 }
 
 /* Origin-aware Radix Popover */
@@ -251,13 +252,14 @@
 }
 
 .radix-popover-content[data-state="open"] {
-  animation: popover-in 180ms var(--ease-out) forwards;
+  animation: popover-in 190ms var(--ease-out) forwards;
 }
 
 .radix-popover-content[data-state="closed"] {
   animation: popover-out 130ms var(--ease-out) forwards;
 }
 
+/* Layout-centered desktop dialog animation (no translate conflict) */
 @keyframes dialog-in {
   from { opacity: 0; transform: translateY(8px) scale(0.97); }
   to { opacity: 1; transform: translateY(0) scale(1); }

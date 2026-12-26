@@ -1,8 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="116" fill="#0b1230"/>
-  <rect x="14" y="14" width="484" height="484" rx="102" fill="none" stroke="#f8faff" stroke-opacity="0.22" stroke-width="6"/>
-  <path d="M96 368 H212 L256 324 L300 368 H416" fill="none" stroke="#1e5bff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M96 324 H196 L256 264 L316 324 H416" fill="none" stroke="#22c55e" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M256 116 L132 218 V292 H380 V218 Z" fill="none" stroke="#f8faff" stroke-width="20" stroke-linejoin="round"/>
-  <circle cx="256" cy="264" r="30" fill="#0b1230" stroke="#f8faff" stroke-width="14"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#222226"/>
+      <stop offset="100%" stop-color="#0f0f12"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect x="6" y="6" width="500" height="500" rx="110" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="6"/>
+  <path d="M256 120L116 238v144a24 24 0 0 0 24 24h82V302h68v104h82a24 24 0 0 0 24-24V238L256 120z" fill="#f4f4f5"/>
+  <circle cx="256" cy="222" r="20" fill="#18181b"/>
 </svg>

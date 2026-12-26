@@ -59,7 +59,6 @@ export function PinPad({ onComplete, disabled = false, error, resetSignal = 0 }:
 
   return (
     <div className="w-full max-w-[292px] mx-auto select-none">
-      {/* PIN station nodes */}
       <div
         className={`flex items-center justify-center gap-4 mb-4 ${shaking ? 'animate-pin-shake' : ''}`}
         aria-label={`${digits.length} de 4 dígitos ingresados`}
@@ -70,20 +69,18 @@ export function PinPad({ onComplete, disabled = false, error, resetSignal = 0 }:
             <motion.div
               key={i}
               animate={{
-                scale: filled ? 1.2 : 1
+                scale: filled ? 1.18 : 1,
+                opacity: filled ? 1 : 0.45
               }}
-              transition={{ type: 'spring', duration: 0.24, bounce: 0.26 }}
+              transition={{ type: 'spring', duration: 0.24, bounce: 0.28 }}
               className={`w-3.5 h-3.5 rounded-full transition-colors duration-150 ${
-                filled
-                  ? 'bg-sig-cobalt shadow-[0_0_0_4px_var(--accent-soft)]'
-                  : 'border-[2px] border-line-strong bg-transparent'
+                filled ? 'bg-ink' : 'border-[1.75px] border-line-strong bg-transparent'
               }`}
             />
           );
         })}
       </div>
 
-      {/* Blur-masked status / error */}
       <div className="min-h-[26px] mb-4 flex items-center justify-center">
         <AnimatePresence mode="wait">
           {error ? (
@@ -93,7 +90,7 @@ export function PinPad({ onComplete, disabled = false, error, resetSignal = 0 }:
               animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
               exit={{ opacity: 0, filter: 'blur(2px)' }}
               transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
-              className="text-[13px] font-semibold text-danger text-center px-2"
+              className="text-[13px] font-medium text-danger text-center px-2"
             >
               {error}
             </motion.p>
@@ -104,7 +101,7 @@ export function PinPad({ onComplete, disabled = false, error, resetSignal = 0 }:
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.15 }}
-              className="text-[13px] text-ink-muted text-center"
+              className="text-[13px] text-ink-subtle text-center"
             >
               Ingresa tu PIN de 4 dígitos
             </motion.p>
@@ -112,7 +109,6 @@ export function PinPad({ onComplete, disabled = false, error, resetSignal = 0 }:
         </AnimatePresence>
       </div>
 
-      {/* Physical enamel keycaps */}
       <div className="grid grid-cols-3 gap-2.5">
         {KEYS.map((key, idx) => {
           if (key === '') {
@@ -128,7 +124,7 @@ export function PinPad({ onComplete, disabled = false, error, resetSignal = 0 }:
                 aria-label="Borrar dígito"
                 className="pressable min-h-[60px] rounded-2xl flex items-center justify-center text-ink-muted hover:bg-subtle hover:text-ink disabled:opacity-25 cursor-pointer"
               >
-                <Delete className="w-[22px] h-[22px]" strokeWidth={1.85} />
+                <Delete className="w-[22px] h-[22px]" strokeWidth={1.75} />
               </button>
             );
           }

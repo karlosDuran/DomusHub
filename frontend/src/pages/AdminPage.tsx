@@ -9,16 +9,16 @@ import { ResponsiveSheet } from '../components/ui/ResponsiveSheet';
 import { SegmentedTabs } from '../components/ui/SegmentedTabs';
 import { Switch } from '../components/ui/Switch';
 
-// Disciplined Transit Signal Line Hues (Midnight Enamel compatible)
+// Restrained mineral identity hues for family avatars (blended gently in OKLab)
 const MINERAL_PALETTE = [
-  { hex: '#3b7bff', name: 'Cobalto' },
-  { hex: '#22c55e', name: 'Esmeralda' },
-  { hex: '#ffc20e', name: 'Ámbar' },
-  { hex: '#f03e4d', name: 'Escarlata' },
-  { hex: '#38bdf8', name: 'Celeste' },
-  { hex: '#a78bfa', name: 'Índigo' },
-  { hex: '#2dd4bf', name: 'Turquesa' },
-  { hex: '#94a3b8', name: 'Porcelana' }
+  { hex: '#52525b', name: 'Grafito' },
+  { hex: '#64748b', name: 'Pizarra' },
+  { hex: '#4f6d7a', name: 'Acero' },
+  { hex: '#5f7367', name: 'Salvia' },
+  { hex: '#8c6d53', name: 'Arena' },
+  { hex: '#8b5e58', name: 'Arcilla' },
+  { hex: '#6b6482', name: 'Malva' },
+  { hex: '#4b6b63', name: 'Jade' }
 ];
 
 const INPUT_CLASS =

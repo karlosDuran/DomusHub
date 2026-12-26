@@ -9,7 +9,6 @@ interface AvatarProps {
   size?: AvatarSize;
   layoutId?: string;
   showDot?: boolean;
-  onShell?: boolean;
   className?: string;
 }
 
@@ -22,8 +21,8 @@ const SIZE_MAP: Record<AvatarSize, string> = {
 };
 
 /**
- * Transit interchange badge avatar: crisp enamel medallion ringed with the member's
- * restrained signal line hue — unified and legible without rainbow stickers.
+ * Architectural monogram avatar: blends the member's hue gently into the surface
+ * in OKLab (16%) so all 7 family members stay distinct without neon/rainbow clutter.
  */
 export function Avatar({
   initials,
@@ -31,42 +30,28 @@ export function Avatar({
   size = 'md',
   layoutId,
   showDot = false,
-  onShell = false,
   className
 }: AvatarProps) {
-  const safeColor = color || '#3b7bff';
+  const safeColor = color || '#71717a';
 
-  const style: React.CSSProperties = onShell
-    ? {
-        background: '#132152',
-        borderColor: `color-mix(in oklab, ${safeColor} 70%, #ffffff)`,
-        color: '#f8faff'
-      }
-    : {
-        background: `color-mix(in oklab, ${safeColor} 14%, var(--bg-subtle))`,
-        borderColor: `color-mix(in oklab, ${safeColor} 52%, var(--border-strong))`
-      };
+  const style: React.CSSProperties = {
+    background: `color-mix(in oklab, ${safeColor} 16%, var(--bg-subtle))`,
+    borderColor: `color-mix(in oklab, ${safeColor} 30%, var(--border-subtle))`,
+    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.24)'
+  };
 
   const dotStyle: React.CSSProperties = {
-    backgroundColor: safeColor
+    backgroundColor: `color-mix(in oklab, ${safeColor} 78%, var(--text-primary))`
   };
 
   const content = (
     <>
-      <span
-        className={cn(
-          'font-bold tracking-[-0.02em] select-none',
-          onShell ? 'text-[#f8faff]' : 'text-ink'
-        )}
-      >
+      <span className="font-semibold tracking-[-0.02em] text-ink select-none">
         {initials}
       </span>
       {showDot && (
         <span
-          className={cn(
-            'absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2',
-            onShell ? 'ring-[#080d24]' : 'ring-surface'
-          )}
+          className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-surface"
           style={dotStyle}
         />
       )}
@@ -74,7 +59,7 @@ export function Avatar({
   );
 
   const classes = cn(
-    'relative inline-flex items-center justify-center rounded-full border-[2px] shrink-0',
+    'relative inline-flex items-center justify-center rounded-full border shrink-0',
     SIZE_MAP[size],
     className
   );
