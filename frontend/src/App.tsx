@@ -9,6 +9,7 @@ import { SleepScreen } from './components/SleepScreen';
 import { Toaster } from './components/ui/Toaster';
 import { LoginPage } from './pages/LoginPage';
 import { HomePage } from './pages/HomePage';
+import { TasksPage } from './pages/TasksPage';
 import { ModulePlaceholderPage } from './pages/ModulePlaceholderPage';
 import { MorePage } from './pages/MorePage';
 import { AdminPage } from './pages/AdminPage';
@@ -51,16 +52,7 @@ function AppRoutes() {
           path="/tareas"
           element={
             <ProtectedShell>
-              <ModulePlaceholderPage
-                title="Tablero Kanban Familiar"
-                phase="Fase 2"
-                description="Organiza y comprueba las tareas de la casa con cortes automáticos y rotación justa."
-                highlights={[
-                  'Pestañas móviles Por hacer / En progreso / Hecho y 3 columnas en tablet/escritorio',
-                  'Evidencia fotográfica obligatoria u opcional y delegación sin romper rotaciones',
-                  'Historial de ciclos semanales y gráfica de cumplimiento por persona'
-                ]}
-              />
+              <TasksPage />
             </ProtectedShell>
           }
         />

@@ -113,7 +113,7 @@ export function AppShell({ children }: AppShellProps) {
       hint: 'Crea un pendiente en el tablero familiar',
       lineColor: 'var(--line-cobalt)',
       icon: CheckSquare,
-      to: '/tareas'
+      to: '/tareas?new=1'
     },
     {
       label: 'Gasto directo',

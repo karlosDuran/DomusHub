@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
-type ButtonSize = 'md' | 'lg' | 'icon';
+type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -21,6 +21,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
+  sm: 'min-h-[40px] px-3 text-[13px] rounded-xl gap-1.5',
   md: 'min-h-[44px] px-4 text-[14px] rounded-xl gap-2',
   lg: 'min-h-[48px] px-5 text-[15px] rounded-xl gap-2',
   icon: 'w-11 h-11 rounded-xl p-0'

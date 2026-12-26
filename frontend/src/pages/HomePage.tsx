@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { api, ApiError, Profile, StoredImage } from '../api/client';
+import { CutoffInfo, tasksApi } from '../api/tasks';
 import { useAuth } from '../context/AuthContext';
 import { CameraCaptureButton } from '../components/CameraCaptureButton';
 import { Avatar } from '../components/ui/Avatar';
@@ -27,6 +28,7 @@ export function HomePage() {
 
   const [now, setNow] = useState(() => new Date());
   const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [cutoffInfo, setCutoffInfo] = useState<CutoffInfo | null>(null);
   const [cameraSheetOpen, setCameraSheetOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -43,6 +45,7 @@ export function HomePage() {
 
   useEffect(() => {
     api.getProfiles().then(setProfiles).catch(() => {});
+    tasksApi.getCutoffInfo().then(setCutoffInfo).catch(() => {});
   }, []);
 
   const { dateLabel, timeLabel, dayProgressPct, remainingLabel } = useMemo(() => {
@@ -109,8 +112,10 @@ export function HomePage() {
   const lines = [
     {
       name: 'Línea Tareas',
-      detail: 'Kanban familiar · corte lunes 08:05',
-      rightText: 'Fase 2',
+      detail: cutoffInfo?.activeCycle
+        ? `${cutoffInfo.activeCycle.label} · ${cutoffInfo.pendingTaskCount} pendientes`
+        : 'Kanban familiar · corte semanal automático',
+      rightText: cutoffInfo ? `${cutoffInfo.pendingTaskCount} pend.` : 'Activo',
       colorClass: 'bg-sig-cobalt',
       to: '/tareas'
     },
