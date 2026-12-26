@@ -12,10 +12,13 @@ import { toast } from 'sonner';
 import { api, ApiError, Profile } from '../api/client';
 import { CutoffInfo, TaskItem, TaskStatus, tasksApi } from '../api/tasks';
 import { useAuth } from '../context/AuthContext';
+import { ComplianceView } from '../components/tasks/ComplianceView';
+import { CycleHistoryView } from '../components/tasks/CycleHistoryView';
 import { DelegateSheet } from '../components/tasks/DelegateSheet';
 import { TaskCard } from '../components/tasks/TaskCard';
 import { TaskDetailSheet } from '../components/tasks/TaskDetailSheet';
 import { TaskFormSheet } from '../components/tasks/TaskFormSheet';
+import { TemplatesView } from '../components/tasks/TemplatesView';
 import { Avatar } from '../components/ui/Avatar';
 import { Button } from '../components/ui/Button';
 import { SegmentedTabs } from '../components/ui/SegmentedTabs';
@@ -45,6 +48,7 @@ export function TasksPage() {
   const [cutoffInfo, setCutoffInfo] = useState<CutoffInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyTaskId, setBusyTaskId] = useState<number | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   // Filter: 'all' | 'mine' | number (profileId)
   const [filter, setFilter] = useState<'all' | 'mine' | number>('all');
@@ -85,6 +89,7 @@ export function TasksPage() {
       setTasks(taskList);
       setCutoffInfo(info);
       setProfiles(profs);
+      setRefreshKey((k) => k + 1);
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : 'No se pudo cargar el tablero.');
     } finally {
@@ -380,10 +385,20 @@ export function TasksPage() {
         </div>
       )}
 
-      {subView !== 'board' && (
-        <div className="surface-card rounded-2xl p-6 text-center text-[14px] text-ink-muted">
-          Vista en preparación...
-        </div>
+      {subView === 'compliance' && <ComplianceView refreshKey={refreshKey} />}
+
+      {subView === 'history' && (
+        <CycleHistoryView
+          refreshKey={refreshKey}
+          onInspectTask={(id) => {
+            setDetailAutoCompletePhoto(false);
+            setDetailTaskId(id);
+          }}
+        />
+      )}
+
+      {subView === 'templates' && user?.role === 'ADMIN' && (
+        <TemplatesView profiles={profiles} onBoardChanged={loadBoard} />
       )}
 
       {/* Sheets */}
