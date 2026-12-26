@@ -10,6 +10,7 @@ import { Toaster } from './components/ui/Toaster';
 import { LoginPage } from './pages/LoginPage';
 import { HomePage } from './pages/HomePage';
 import { TasksPage } from './pages/TasksPage';
+import { InventoryPage } from './pages/InventoryPage';
 import { ModulePlaceholderPage } from './pages/ModulePlaceholderPage';
 import { MorePage } from './pages/MorePage';
 import { AdminPage } from './pages/AdminPage';
@@ -60,16 +61,7 @@ function AppRoutes() {
           path="/inventario"
           element={
             <ProtectedShell>
-              <ModulePlaceholderPage
-                title="Inventario y Lista de Compras"
-                phase="Fase 3"
-                description="Controla refri, alacena y bodega con código de barras y lista offline para el súper."
-                highlights={[
-                  'Escáner instantáneo de código de barras con cámara trasera y linterna',
-                  'Semáforo de caducidad y disparo automático a Lista de Compras al bajar el stock',
-                  'Modo offline (IndexedDB) para tachar artículos sin señal en el pasillo'
-                ]}
-              />
+              <InventoryPage />
             </ProtectedShell>
           }
         />
