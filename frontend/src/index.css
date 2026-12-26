@@ -1,30 +1,311 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "./styles/tokens.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-subtle: var(--bg-subtle);
+  --color-hover: var(--bg-hover);
+  --color-shell: var(--bg-shell);
+
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+
+  --color-ink: var(--text-primary);
+  --color-ink-muted: var(--text-secondary);
+  --color-ink-subtle: var(--text-tertiary);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-ink: var(--accent-soft-ink);
+  --color-accent-fg: var(--accent-foreground);
+
+  --color-sig-cobalt: var(--line-cobalt);
+  --color-sig-green: var(--line-green);
+  --color-sig-amber: var(--line-amber);
+  --color-sig-scarlet: var(--line-scarlet);
+
+  --color-ok: var(--status-success);
+  --color-ok-soft: var(--status-success-soft);
+  --color-warn: var(--status-warning);
+  --color-warn-soft: var(--status-warning-soft);
+  --color-danger: var(--status-danger);
+  --color-danger-soft: var(--status-danger-soft);
+}
 
 @layer base {
   html {
+    font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
   }
+
   body {
-    overscroll-behavior-y: contain;
+    overscroll-behavior: none;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    caret-color: var(--accent);
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--text-primary);
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button, a, [role="button"], [role="tab"], [role="switch"] {
+    touch-action: manipulation;
+  }
+
+  button, [role="button"], [role="tab"], [role="switch"] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  @media (pointer: coarse) {
+    input, textarea, select {
+      font-size: 16px;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  select option {
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
   }
 }
 
+/* ============================================================================
+   Fired Midnight-Blue Enamel Studio Backdrop (Light & Dark)
+   ============================================================================ */
+.enamel-backdrop {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse 85% 48% at 50% -12%, var(--enamel-glow-a), transparent 68%),
+    radial-gradient(ellipse 52% 40% at 88% 12%, var(--enamel-glow-b), transparent 65%);
+  background-attachment: fixed;
+}
+
+.enamel-backdrop::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============================================================================
+   Enamel Surfaces & Porcelain Hairline Frames
+   ============================================================================ */
+.surface-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 180ms var(--ease-out),
+    box-shadow 220ms var(--ease-out),
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.surface-card-interactive {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 160ms var(--ease-out),
+    box-shadow 200ms var(--ease-out),
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .surface-card-interactive:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-1px);
+  }
+}
+
+.surface-card-interactive:active:not(:disabled) {
+  transform: scale(0.982);
+}
+
+/* Committed Midnight Enamel Shell (Rail, Sidebar, Mobile Bar & Dock) */
+.enamel-shell {
+  background: var(--bg-shell-glass);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  color: #f8faff;
+}
+
+.enamel-dock {
+  background: var(--bg-shell-glass);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid var(--border-shell);
+  box-shadow: var(--shadow-dock);
+  color: #f8faff;
+}
+
+/* Physical Keycaps for PIN */
+.keycap {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-keycap);
+  transition:
+    transform 110ms var(--ease-out),
+    background-color 110ms ease,
+    border-color 110ms ease,
+    box-shadow 110ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .keycap:hover:not(:disabled) {
+    background: var(--bg-elevated);
+    border-color: var(--accent);
+  }
+}
+
+.keycap:active:not(:disabled) {
+  transform: translateY(1px) scale(0.955);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+/* Safe Areas & Tabular Rhythm */
 .safe-top {
-  padding-top: env(safe-area-inset-top);
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 .safe-bottom {
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-@keyframes shake {
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pressable {
+  transition:
+    transform 150ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.pressable:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@keyframes pulse-live {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.86); }
+}
+
+.live-dot {
+  animation: pulse-live 2.6s ease-in-out infinite;
+}
+
+/* Origin-aware Radix Popover */
+@keyframes popover-in {
+  from { opacity: 0; transform: scale(0.95); filter: blur(2px); }
+  to { opacity: 1; transform: scale(1); filter: blur(0px); }
+}
+
+@keyframes popover-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.96); }
+}
+
+.radix-popover-content {
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin, top right);
+}
+
+.radix-popover-content[data-state="open"] {
+  animation: popover-in 180ms var(--ease-out) forwards;
+}
+
+.radix-popover-content[data-state="closed"] {
+  animation: popover-out 130ms var(--ease-out) forwards;
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes dialog-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(6px) scale(0.97); }
+}
+
+@keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scrim-out { from { opacity: 1; } to { opacity: 0; } }
+
+.radix-dialog-scrim[data-state="open"] { animation: scrim-in 200ms var(--ease-out) forwards; }
+.radix-dialog-scrim[data-state="closed"] { animation: scrim-out 150ms var(--ease-out) forwards; }
+.radix-dialog-content[data-state="open"] { animation: dialog-in 220ms var(--ease-out) forwards; }
+.radix-dialog-content[data-state="closed"] { animation: dialog-out 150ms var(--ease-out) forwards; }
+
+@keyframes pin-shake {
   0%, 100% { transform: translateX(0); }
-  20%, 60% { transform: translateX(-8px); }
-  40%, 80% { transform: translateX(8px); }
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
 }
 
-.animate-shake {
-  animation: shake 0.35s ease-in-out;
+.animate-pin-shake {
+  animation: pin-shake 320ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pressable:active:not(:disabled),
+  .surface-card-interactive:hover,
+  .surface-card-interactive:active:not(:disabled),
+  .keycap:active:not(:disabled) {
+    transform: none;
+  }
+
+  .live-dot,
+  .animate-pin-shake {
+    animation: none;
+  }
+
+  .radix-popover-content[data-state="open"],
+  .radix-dialog-content[data-state="open"] {
+    animation: scrim-in 150ms ease forwards;
+  }
+
+  .radix-popover-content[data-state="closed"],
+  .radix-dialog-content[data-state="closed"] {
+    animation: scrim-out 120ms ease forwards;
+  }
 }

@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
-import { Camera, Image as ImageIcon, Loader2 } from 'lucide-react';
+import { Camera, Image as ImageIcon } from 'lucide-react';
 import { CompressedImageResult, compressImage } from '../utils/compressImage';
+import { Button } from './ui/Button';
 
 interface CameraCaptureButtonProps {
   onCaptured: (result: CompressedImageResult) => Promise<void> | void;
@@ -13,7 +14,7 @@ export function CameraCaptureButton({
   onCaptured,
   disabled = false,
   labelCamera = 'Tomar foto',
-  labelGallery = 'Elegir de galería'
+  labelGallery = 'Galería'
 }: CameraCaptureButtonProps) {
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
@@ -30,14 +31,14 @@ export function CameraCaptureButton({
       const compressed = await compressImage(file);
       await onCaptured(compressed);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo procesar la foto.');
+      setError(err instanceof Error ? err.message : 'No se pudo procesar la imagen.');
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
       <input
         ref={cameraRef}
         type="file"
@@ -55,28 +56,31 @@ export function CameraCaptureButton({
       />
 
       <div className="grid grid-cols-2 gap-3">
-        <button
+        <Button
           type="button"
-          disabled={disabled || busy}
+          variant="primary"
+          size="lg"
+          loading={busy}
+          disabled={disabled}
           onClick={() => cameraRef.current?.click()}
-          className="min-h-[48px] px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold flex items-center justify-center gap-2 transition disabled:opacity-50"
         >
-          {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <Camera className="w-5 h-5" />}
+          {!busy && <Camera className="w-[18px] h-[18px]" />}
           <span>{labelCamera}</span>
-        </button>
+        </Button>
 
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          size="lg"
           disabled={disabled || busy}
           onClick={() => galleryRef.current?.click()}
-          className="min-h-[48px] px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.98] text-slate-900 dark:text-slate-100 font-semibold flex items-center justify-center gap-2 transition disabled:opacity-50"
         >
-          <ImageIcon className="w-5 h-5" />
+          <ImageIcon className="w-[18px] h-[18px]" />
           <span>{labelGallery}</span>
-        </button>
+        </Button>
       </div>
 
-      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+      {error && <p className="text-[13px] font-medium text-danger">{error}</p>}
     </div>
   );
 }

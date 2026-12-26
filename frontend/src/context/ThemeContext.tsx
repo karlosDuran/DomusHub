@@ -7,7 +7,10 @@ interface ThemeContextValue {
   toggleTheme: () => void;
 }
 
-const STORAGE_KEY = 'casahub_theme';
+const STORAGE_KEY = 'casahub_theme_v2';
+// Committed Midnight-Blue Enamel header in both themes so status bar always matches top chrome
+const SHELL_CHROME = '#0b1230';
+
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 function resolveInitialTheme(): Theme {
@@ -15,7 +18,8 @@ function resolveInitialTheme(): Theme {
   if (saved === 'dark' || saved === 'light') {
     return saved;
   }
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  // Mapa Nocturno defaults to midnight-blue enamel dark mode
+  return 'dark';
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
@@ -28,10 +32,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     } else {
       root.classList.remove('dark');
     }
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) {
-      meta.setAttribute('content', theme === 'dark' ? '#0f172a' : '#ffffff');
-    }
+
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+      meta.setAttribute('content', SHELL_CHROME);
+    });
   }, [theme]);
 
   const toggleTheme = () => {

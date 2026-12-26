@@ -14,25 +14,27 @@ export function ModulePlaceholderPage({
   highlights
 }: ModulePlaceholderPageProps) {
   return (
-    <div className="space-y-4">
-      <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
-          <Clock className="w-3.5 h-3.5" />
-          <span>Próximo en {phase}</span>
+    <div className="max-w-2xl space-y-5">
+      <div>
+        <h1 className="text-[26px] sm:text-[30px] font-semibold tracking-[-0.03em] text-ink">
+          {title}
+        </h1>
+        <p className="text-[15px] text-ink-muted mt-1">{description}</p>
+      </div>
+
+      <div className="surface-card p-5 sm:p-6 rounded-2xl space-y-4">
+        <div className="inline-flex items-center gap-2 text-[13px] font-semibold text-ink-muted">
+          <Clock className="w-4 h-4 text-ink" />
+          <span>Disponible en {phase}</span>
         </div>
 
-        <div>
-          <h1 className="text-xl font-bold">{title}</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{description}</p>
-        </div>
-
-        <ul className="space-y-2 pt-1">
+        <ul className="space-y-2.5">
           {highlights.map((item) => (
             <li
               key={item}
-              className="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-300"
+              className="flex items-start gap-2.5 text-[14px] text-ink leading-relaxed"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2 shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-ink-subtle mt-2 shrink-0" />
               <span>{item}</span>
             </li>
           ))}

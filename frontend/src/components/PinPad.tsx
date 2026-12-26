@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Delete } from 'lucide-react';
 
 interface PinPadProps {
@@ -22,7 +23,7 @@ export function PinPad({ onComplete, disabled = false, error, resetSignal = 0 }:
     if (error) {
       setShaking(true);
       setDigits('');
-      const t = setTimeout(() => setShaking(false), 380);
+      const t = setTimeout(() => setShaking(false), 340);
       return () => clearTimeout(t);
     }
   }, [error]);
@@ -57,32 +58,62 @@ export function PinPad({ onComplete, disabled = false, error, resetSignal = 0 }:
   });
 
   return (
-    <div className="w-full max-w-[296px] mx-auto select-none">
-      {/* PIN dots */}
-      <div className={`flex items-center justify-center gap-4 mb-6 ${shaking ? 'animate-shake' : ''}`}>
+    <div className="w-full max-w-[292px] mx-auto select-none">
+      {/* PIN station nodes */}
+      <div
+        className={`flex items-center justify-center gap-4 mb-4 ${shaking ? 'animate-pin-shake' : ''}`}
+        aria-label={`${digits.length} de 4 dígitos ingresados`}
+      >
         {[0, 1, 2, 3].map((i) => {
           const filled = i < digits.length;
           return (
-            <div
+            <motion.div
               key={i}
-              className={`w-4 h-4 rounded-full transition-all duration-150 ${
+              animate={{
+                scale: filled ? 1.2 : 1
+              }}
+              transition={{ type: 'spring', duration: 0.24, bounce: 0.26 }}
+              className={`w-3.5 h-3.5 rounded-full transition-colors duration-150 ${
                 filled
-                  ? 'bg-blue-600 dark:bg-blue-400 scale-110'
-                  : 'border-2 border-slate-300 dark:border-slate-600 bg-transparent'
+                  ? 'bg-sig-cobalt shadow-[0_0_0_4px_var(--accent-soft)]'
+                  : 'border-[2px] border-line-strong bg-transparent'
               }`}
             />
           );
         })}
       </div>
 
-      {error && (
-        <p className="text-center text-sm font-medium text-red-600 dark:text-red-400 mb-4 px-2">
-          {error}
-        </p>
-      )}
+      {/* Blur-masked status / error */}
+      <div className="min-h-[26px] mb-4 flex items-center justify-center">
+        <AnimatePresence mode="wait">
+          {error ? (
+            <motion.p
+              key={error}
+              initial={{ opacity: 0, filter: 'blur(2px)', y: -2 }}
+              animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
+              exit={{ opacity: 0, filter: 'blur(2px)' }}
+              transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+              className="text-[13px] font-semibold text-danger text-center px-2"
+            >
+              {error}
+            </motion.p>
+          ) : (
+            <motion.p
+              key="hint"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              className="text-[13px] text-ink-muted text-center"
+            >
+              Ingresa tu PIN de 4 dígitos
+            </motion.p>
+          )}
+        </AnimatePresence>
+      </div>
 
-      {/* Numeric grid */}
-      <div className="grid grid-cols-3 gap-3">
+      {/* Physical enamel keycaps */}
+      <div className="grid grid-cols-3 gap-2.5">
         {KEYS.map((key, idx) => {
           if (key === '') {
             return <div key={idx} className="min-h-[60px]" />;
@@ -95,9 +126,9 @@ export function PinPad({ onComplete, disabled = false, error, resetSignal = 0 }:
                 disabled={disabled || digits.length === 0}
                 onClick={popDigit}
                 aria-label="Borrar dígito"
-                className="min-h-[60px] rounded-2xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 active:scale-95 transition disabled:opacity-30"
+                className="pressable min-h-[60px] rounded-2xl flex items-center justify-center text-ink-muted hover:bg-subtle hover:text-ink disabled:opacity-25 cursor-pointer"
               >
-                <Delete className="w-6 h-6" />
+                <Delete className="w-[22px] h-[22px]" strokeWidth={1.85} />
               </button>
             );
           }
@@ -107,7 +138,7 @@ export function PinPad({ onComplete, disabled = false, error, resetSignal = 0 }:
               type="button"
               disabled={disabled}
               onClick={() => pushDigit(key)}
-              className="min-h-[60px] rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm text-2xl font-semibold text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-95 active:bg-blue-50 dark:active:bg-blue-950/60 transition disabled:opacity-40"
+              className="keycap min-h-[60px] rounded-2xl text-[22px] font-semibold tabular-nums text-ink disabled:opacity-40 cursor-pointer"
             >
               {key}
             </button>

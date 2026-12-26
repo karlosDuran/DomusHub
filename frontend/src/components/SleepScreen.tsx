@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Calendar, Moon, Phone, RefreshCw, ShoppingCart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useOffline } from '../context/OfflineContext';
+import { Button } from './ui/Button';
 
 export function SleepScreen() {
   const { retryConnection, setDismissSleepScreen, isOffline } = useOffline();
@@ -20,70 +21,63 @@ export function SleepScreen() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center px-6 py-10 safe-top safe-bottom">
-      <div className="w-full max-w-md text-center space-y-6">
-        <div className="w-20 h-20 mx-auto rounded-3xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-300 shadow-lg shadow-indigo-950/50">
-          <Moon className="w-10 h-10" />
-        </div>
+    <div className="min-h-[100dvh] text-ink flex flex-col items-center justify-center px-5 py-10 safe-top safe-bottom">
+      <div className="w-full max-w-md space-y-6">
+        <div className="text-center space-y-3">
+          <div className="surface-card w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-ink">
+            <Moon className="w-7 h-7" strokeWidth={1.8} />
+          </div>
 
-        <div className="space-y-2">
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-ink">
             {isOffline ? 'Sin conexión a Internet' : 'CasaHub en descanso'}
           </h1>
-          <p className="text-slate-400 text-sm leading-relaxed">
+          <p className="text-[14px] text-ink-muted leading-relaxed">
             {isOffline
-              ? 'No detectamos red en tu celular. Puedes consultar tus vistas guardadas sin señal.'
-              : 'El servidor de casa descansa de 10:00 PM a 8:00 AM para ahorrar energía (CFE). Vuelve mañana a las 8:00 AM o consulta tus vistas offline:'}
+              ? 'No detectamos red en tu dispositivo. Puedes consultar tus vistas guardadas sin señal.'
+              : 'El servidor descansa de 10:00 PM a 8:00 AM para ahorrar energía. Vuelve a las 8:00 AM o abre una vista offline:'}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 text-left">
-          <button
-            type="button"
-            onClick={() => openOfflineRoute('/inventario')}
-            className="min-h-[52px] px-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 flex items-center gap-3 transition"
-          >
-            <ShoppingCart className="w-5 h-5 text-emerald-400 shrink-0" />
-            <div>
-              <div className="font-semibold text-sm">Lista de Compras (Offline)</div>
-              <div className="text-xs text-slate-400">Disponible sin señal dentro del súper</div>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => openOfflineRoute('/mas')}
-            className="min-h-[52px] px-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 flex items-center gap-3 transition"
-          >
-            <Phone className="w-5 h-5 text-sky-400 shrink-0" />
-            <div>
-              <div className="font-semibold text-sm">Directorio de Casa (Offline)</div>
-              <div className="text-xs text-slate-400">Teléfonos de gas, agua y técnicos</div>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => openOfflineRoute('/')}
-            className="min-h-[52px] px-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 flex items-center gap-3 transition"
-          >
-            <Calendar className="w-5 h-5 text-amber-400 shrink-0" />
-            <div>
-              <div className="font-semibold text-sm">Agenda de Hoy (Offline)</div>
-              <div className="text-xs text-slate-400">Última sincronización guardada</div>
-            </div>
-          </button>
+        <div className="surface-card rounded-2xl divide-y divide-line overflow-hidden">
+          {[
+            {
+              title: 'Lista de Compras (Offline)',
+              subtitle: 'Disponible sin señal dentro del súper',
+              icon: ShoppingCart,
+              path: '/inventario'
+            },
+            {
+              title: 'Directorio de Casa (Offline)',
+              subtitle: 'Teléfonos de gas, agua y técnicos',
+              icon: Phone,
+              path: '/mas'
+            },
+            {
+              title: 'Agenda de Hoy (Offline)',
+              subtitle: 'Última sincronización guardada',
+              icon: Calendar,
+              path: '/'
+            }
+          ].map(({ title, subtitle, icon: Icon, path }) => (
+            <button
+              key={title}
+              type="button"
+              onClick={() => openOfflineRoute(path)}
+              className="pressable w-full min-h-[60px] px-4 py-3 flex items-center gap-3.5 text-left hover:bg-subtle/70 cursor-pointer"
+            >
+              <Icon className="w-[18px] h-[18px] text-ink shrink-0" strokeWidth={1.85} />
+              <div className="min-w-0">
+                <div className="font-semibold text-[14px] text-ink">{title}</div>
+                <div className="text-[12.5px] text-ink-muted">{subtitle}</div>
+              </div>
+            </button>
+          ))}
         </div>
 
-        <button
-          type="button"
-          onClick={handleRetry}
-          disabled={checking}
-          className="w-full min-h-[48px] rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-semibold flex items-center justify-center gap-2 transition disabled:opacity-50"
-        >
-          <RefreshCw className={`w-4 h-4 ${checking ? 'animate-spin' : ''}`} />
+        <Button type="button" size="lg" loading={checking} onClick={handleRetry} className="w-full">
+          {!checking && <RefreshCw className="w-4 h-4" />}
           <span>{checking ? 'Verificando servidor...' : 'Reintentar conexión'}</span>
-        </button>
+        </Button>
       </div>
     </div>
   );

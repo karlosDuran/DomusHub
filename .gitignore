@@ -2,6 +2,10 @@
 .env
 data/
 *.log
+.impeccable/mocks/
+.impeccable/reference/
+.impeccable/review/
+.impeccable/config.local.json
 
 # Java / Maven
 backend/target/

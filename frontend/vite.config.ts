@@ -1,9 +1,11 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
   plugins: [
+    tailwindcss(),
     react(),
     VitePWA({
       registerType: 'autoUpdate',
@@ -11,12 +13,12 @@ export default defineConfig({
       manifest: {
         name: 'CasaHub',
         short_name: 'CasaHub',
-        description: 'Centro de control familiar Mobile-First',
+        description: 'Centro de control familiar para teléfono y tablet',
         lang: 'es-MX',
-        theme_color: '#0f172a',
-        background_color: '#0f172a',
+        theme_color: '#0b1230',
+        background_color: '#0b1230',
         display: 'standalone',
-        orientation: 'portrait-primary',
+        orientation: 'any',
         start_url: '/',
         scope: '/',
         icons: [
@@ -55,6 +57,25 @@ export default defineConfig({
       }
     })
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          'vendor-motion': ['motion'],
+          'vendor-ui': [
+            'vaul',
+            'sonner',
+            '@radix-ui/react-dialog',
+            '@radix-ui/react-dropdown-menu',
+            '@radix-ui/react-switch',
+            '@radix-ui/react-tabs',
+            'lucide-react'
+          ]
+        }
+      }
+    }
+  },
   server: {
     port: 5173,
     proxy: {

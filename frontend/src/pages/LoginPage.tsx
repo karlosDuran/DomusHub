@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Moon, Shield, Sun } from 'lucide-react';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
+import { ArrowLeft, Moon, Sun } from 'lucide-react';
 import { api, ApiError, Profile } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { PinPad } from '../components/PinPad';
+import { Avatar } from '../components/ui/Avatar';
+
+const WAVE_DELAYS = [0, 0.032, 0.058, 0.08, 0.098, 0.112, 0.124, 0.134];
 
 export function LoginPage() {
   const { user, login } = useAuth();
@@ -61,9 +65,9 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col px-5 py-6 safe-top safe-bottom">
-      {/* Top bar */}
-      <div className="w-full max-w-md mx-auto flex items-center justify-between mb-6">
+    <div className="min-h-[100dvh] text-ink flex flex-col px-5 sm:px-8 py-5 safe-top safe-bottom">
+      {/* Top Bar */}
+      <div className="w-full max-w-2xl mx-auto flex items-center justify-between">
         {selected ? (
           <button
             type="button"
@@ -71,115 +75,144 @@ export function LoginPage() {
               setSelected(null);
               setError(null);
             }}
-            className="min-h-[44px] px-3 -ml-2 rounded-xl flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800"
+            className="pressable min-h-[44px] px-3 -ml-2 rounded-xl flex items-center gap-2 text-[14px] font-semibold text-ink-muted hover:bg-subtle hover:text-ink cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Cambiar persona</span>
+            <span>Perfiles</span>
           </button>
         ) : (
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-sm shadow">
-              CH
-            </div>
-            <span className="font-bold text-lg tracking-tight">CasaHub</span>
+          <div className="flex items-center gap-2.5 min-h-[44px]">
+            <img src="/favicon.svg" alt="" className="w-8 h-8 rounded-lg" />
+            <span className="font-bold text-[17px] tracking-[-0.02em]">CasaHub</span>
           </div>
         )}
 
         <button
           type="button"
           onClick={toggleTheme}
-          aria-label="Cambiar modo oscuro o claro"
-          className="w-11 h-11 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800"
+          aria-label="Cambiar modo nocturno o diurno"
+          className="pressable w-10 h-10 rounded-xl flex items-center justify-center text-ink-muted hover:bg-subtle hover:text-ink cursor-pointer"
         >
-          {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+          {theme === 'dark' ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
         </button>
       </div>
 
-      {/* Main body */}
-      <div className="flex-1 flex flex-col items-center justify-center w-full max-w-md mx-auto">
-        {!selected ? (
-          <div className="w-full space-y-6">
-            <div className="text-center space-y-1">
-              <h1 className="text-2xl font-bold tracking-tight">¿Quién eres?</h1>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                Toca tu perfil para ingresar con tu PIN de 4 dígitos
-              </p>
-            </div>
-
-            {loadingProfiles ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
-                {[1, 2, 3, 4, 5, 6].map((n) => (
-                  <div
-                    key={n}
-                    className="h-32 rounded-3xl bg-slate-200/70 dark:bg-slate-900 animate-pulse"
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
-                {profiles.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => {
-                      setSelected(p);
-                      setError(null);
-                      setResetSignal((n) => n + 1);
-                    }}
-                    className="group p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-blue-400 dark:hover:border-blue-500 active:scale-[0.97] transition flex flex-col items-center justify-center gap-2.5 min-h-[128px]"
-                  >
-                    <div
-                      className="w-16 h-16 rounded-full flex items-center justify-center text-white text-xl font-bold shadow-md group-hover:scale-105 transition"
-                      style={{ backgroundColor: p.avatarColor }}
-                    >
-                      {p.avatarInitials}
-                    </div>
-                    <div className="text-center">
-                      <div className="font-semibold text-sm leading-tight line-clamp-1">
-                        {p.name}
-                      </div>
-                      {p.role === 'ADMIN' && (
-                        <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
-                          <Shield className="w-2.5 h-2.5" /> Admin
-                        </span>
-                      )}
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {error && (
-              <div className="p-3 rounded-2xl bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 text-sm text-center">
-                {error}
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="w-full space-y-6">
-            <div className="flex flex-col items-center gap-3">
-              <div
-                className="w-20 h-20 rounded-full flex items-center justify-center text-white text-2xl font-bold shadow-lg"
-                style={{ backgroundColor: selected.avatarColor }}
+      {/* Centered Stage */}
+      <div className="flex-1 flex flex-col items-center justify-center w-full max-w-2xl mx-auto py-8">
+        <LayoutGroup>
+          <AnimatePresence mode="popLayout" initial={false}>
+            {!selected ? (
+              <motion.div
+                key="profiles-view"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+                className="w-full space-y-8"
               >
-                {selected.avatarInitials}
-              </div>
-              <div className="text-center">
-                <h1 className="text-xl font-bold">{selected.name}</h1>
-                <p className="text-sm text-slate-500 dark:text-slate-400">
-                  Ingresa tu PIN de 4 dígitos
-                </p>
-              </div>
-            </div>
+                <div className="text-center space-y-2">
+                  <div className="w-24 mx-auto grid grid-cols-4 gap-1 h-[3px] mb-4">
+                    <span className="rounded-full bg-sig-cobalt" />
+                    <span className="rounded-full bg-sig-green" />
+                    <span className="rounded-full bg-sig-amber" />
+                    <span className="rounded-full bg-sig-scarlet" />
+                  </div>
+                  <h1 className="text-[28px] sm:text-[34px] font-bold tracking-[-0.03em] text-ink leading-tight">
+                    ¿Quién entra hoy?
+                  </h1>
+                  <p className="text-[15px] text-ink-muted">
+                    Selecciona tu perfil para abrir CasaHub.
+                  </p>
+                </div>
 
-            <PinPad
-              onComplete={handlePinComplete}
-              disabled={submitting}
-              error={error}
-              resetSignal={resetSignal}
-            />
-          </div>
-        )}
+                {loadingProfiles ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                    {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+                      <div key={n} className="h-[142px] rounded-2xl bg-subtle/60 animate-pulse" />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                    {profiles.map((p, idx) => (
+                      <motion.button
+                        key={p.id}
+                        type="button"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                          delay: WAVE_DELAYS[Math.min(idx, WAVE_DELAYS.length - 1)],
+                          duration: 0.26,
+                          ease: [0.23, 1, 0.32, 1]
+                        }}
+                        onClick={() => {
+                          setSelected(p);
+                          setError(null);
+                          setResetSignal((n) => n + 1);
+                        }}
+                        className="surface-card-interactive p-4 rounded-2xl flex flex-col items-center justify-center gap-3 min-h-[142px] cursor-pointer"
+                      >
+                        <Avatar
+                          initials={p.avatarInitials}
+                          color={p.avatarColor}
+                          size="lg"
+                          layoutId={`login-avatar-${p.id}`}
+                          showDot
+                        />
+                        <div className="text-center min-w-0 w-full">
+                          <div className="font-semibold text-[15px] text-ink leading-tight truncate">
+                            {p.name}
+                          </div>
+                          {p.role === 'ADMIN' && (
+                            <div className="text-[11px] font-semibold text-sig-cobalt mt-0.5">
+                              Admin
+                            </div>
+                          )}
+                        </div>
+                      </motion.button>
+                    ))}
+                  </div>
+                )}
+
+                {error && (
+                  <div className="p-3.5 rounded-xl bg-danger-soft text-danger text-[14px] font-medium text-center">
+                    {error}
+                  </div>
+                )}
+              </motion.div>
+            ) : (
+              <motion.div
+                key="pin-view"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+                className="w-full max-w-sm"
+              >
+                <div className="surface-card rounded-[24px] p-6 sm:p-8 space-y-6">
+                  <div className="flex flex-col items-center gap-3">
+                    <Avatar
+                      initials={selected.avatarInitials}
+                      color={selected.avatarColor}
+                      size="xl"
+                      layoutId={`login-avatar-${selected.id}`}
+                      showDot
+                    />
+                    <h1 className="text-[22px] font-bold tracking-[-0.025em] text-ink">
+                      {selected.name}
+                    </h1>
+                  </div>
+
+                  <PinPad
+                    onComplete={handlePinComplete}
+                    disabled={submitting}
+                    error={error}
+                    resetSignal={resetSignal}
+                  />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </LayoutGroup>
       </div>
     </div>
   );

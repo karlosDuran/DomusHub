@@ -1,0 +1,153 @@
+/* CasaHub — Mapa Nocturno (Midnight-Blue Enamel & Porcelain Signal System) */
+
+:root {
+  color-scheme: light;
+
+  /* Porcelain Daylight Ground + Committed Midnight Enamel Shell */
+  --bg-canvas: #f2f5fb;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #e8eef8;
+  --bg-hover: #dde6f5;
+  --bg-shell: #0b1230;
+  --bg-shell-surface: #121f4a;
+  --bg-glass: rgba(255, 255, 255, 0.86);
+  --bg-shell-glass: rgba(11, 18, 48, 0.92);
+
+  /* Porcelain Hairlines */
+  --border-subtle: rgba(11, 18, 48, 0.11);
+  --border-strong: rgba(11, 18, 48, 0.22);
+  --border-shell: rgba(240, 246, 255, 0.16);
+  --rim-top: rgba(255, 255, 255, 0.96);
+
+  /* Typography Ink */
+  --text-primary: #0b1230;
+  --text-secondary: #425270;
+  --text-tertiary: #6e7f9e;
+
+  /* Disciplined Signal Line Inks */
+  --accent: #1e5bff;
+  --accent-hover: #144ae0;
+  --accent-soft: rgba(30, 91, 255, 0.10);
+  --accent-soft-ink: #1749cf;
+  --accent-foreground: #ffffff;
+
+  --line-cobalt: #1e5bff;
+  --line-green: #16a34a;
+  --line-amber: #d97706;
+  --line-scarlet: #e21d2d;
+
+  --status-success: #15803d;
+  --status-success-soft: rgba(22, 163, 74, 0.11);
+  --status-warning: #b45309;
+  --status-warning-soft: rgba(217, 119, 6, 0.12);
+  --status-danger: #c81423;
+  --status-danger-soft: rgba(226, 29, 45, 0.10);
+
+  /* Enamel Shadows */
+  --shadow-card:
+    inset 0 1px 0 var(--rim-top),
+    0 1px 2px rgba(11, 18, 48, 0.06),
+    0 10px 26px -12px rgba(11, 18, 48, 0.12);
+  --shadow-card-hover:
+    inset 0 1px 0 var(--rim-top),
+    0 2px 6px rgba(11, 18, 48, 0.08),
+    0 16px 34px -12px rgba(11, 18, 48, 0.18);
+  --shadow-dock:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 14px 36px -8px rgba(7, 12, 34, 0.42);
+  --shadow-keycap:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 1px 2px rgba(11, 18, 48, 0.07),
+    0 4px 10px -4px rgba(11, 18, 48, 0.12);
+  --shadow-popover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 10px 28px -6px rgba(11, 18, 48, 0.18);
+  --shadow-fab:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 10px 24px -4px rgba(30, 91, 255, 0.45);
+
+  --enamel-glow-a: rgba(30, 91, 255, 0.07);
+  --enamel-glow-b: rgba(14, 165, 233, 0.05);
+  --grain-opacity: 0.018;
+  --scrim: rgba(7, 12, 34, 0.48);
+
+  /* Motion — Emil Kowalski curves */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Fired Midnight-Blue Enamel (#0B1230) */
+  --bg-canvas: #0b1230;
+  --bg-surface: #101b42;
+  --bg-elevated: #142254;
+  --bg-subtle: #17275c;
+  --bg-hover: #1d3070;
+  --bg-shell: #080d24;
+  --bg-shell-surface: #101b42;
+  --bg-glass: rgba(16, 27, 66, 0.84);
+  --bg-shell-glass: rgba(8, 13, 36, 0.9);
+
+  /* Crisp Porcelain Hairlines */
+  --border-subtle: rgba(236, 244, 255, 0.14);
+  --border-strong: rgba(236, 244, 255, 0.28);
+  --border-shell: rgba(236, 244, 255, 0.14);
+  --rim-top: rgba(255, 255, 255, 0.11);
+
+  /* Porcelain White Typography */
+  --text-primary: #f8faff;
+  --text-secondary: #a9b9dc;
+  --text-tertiary: #6f84b0;
+
+  /* Disciplined Signal Line Inks on Midnight Enamel */
+  --accent: #2d6bff;
+  --accent-hover: #467eff;
+  --accent-soft: rgba(45, 107, 255, 0.18);
+  --accent-soft-ink: #8cb2ff;
+  --accent-foreground: #ffffff;
+
+  --line-cobalt: #3b7bff;
+  --line-green: #22c55e;
+  --line-amber: #ffc20e;
+  --line-scarlet: #f03e4d;
+
+  --status-success: #34d399;
+  --status-success-soft: rgba(34, 197, 94, 0.15);
+  --status-warning: #ffc20e;
+  --status-warning-soft: rgba(255, 194, 14, 0.15);
+  --status-danger: #ff5a67;
+  --status-danger-soft: rgba(226, 29, 45, 0.18);
+
+  /* Layered Enamel Shadows */
+  --shadow-card:
+    inset 0 1px 0 var(--rim-top),
+    0 1px 2px rgba(2, 6, 22, 0.45),
+    0 16px 36px -14px rgba(2, 6, 22, 0.72);
+  --shadow-card-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 2px 6px rgba(2, 6, 22, 0.52),
+    0 20px 44px -12px rgba(2, 6, 22, 0.84);
+  --shadow-dock:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 16px 42px -8px rgba(2, 6, 22, 0.85);
+  --shadow-keycap:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 2px rgba(2, 6, 22, 0.55),
+    0 6px 14px -4px rgba(2, 6, 22, 0.65);
+  --shadow-popover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 16px 44px -8px rgba(2, 6, 22, 0.88);
+  --shadow-fab:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 10px 26px -4px rgba(30, 91, 255, 0.52);
+
+  /* Overhead Station Enamel Sheen */
+  --enamel-glow-a: rgba(45, 107, 255, 0.18);
+  --enamel-glow-b: rgba(56, 189, 248, 0.08);
+  --grain-opacity: 0.028;
+  --scrim: rgba(3, 7, 22, 0.72);
+}

@@ -46,13 +46,13 @@ public class DataSeeder implements ApplicationRunner {
         String memberPin = passwordEncoder.encode("1234");
 
         List<User> initialUsers = List.of(
-                new User("Admin", UserRole.ADMIN, adminPin, "#2563EB", "AD", null, true),
-                new User("Integrante 2", UserRole.MEMBER, memberPin, "#10B981", "I2", null, true),
-                new User("Integrante 3", UserRole.MEMBER, memberPin, "#F59E0B", "I3", null, true),
-                new User("Integrante 4", UserRole.MEMBER, memberPin, "#EF4444", "I4", null, true),
-                new User("Integrante 5", UserRole.MEMBER, memberPin, "#8B5CF6", "I5", null, true),
-                new User("Integrante 6", UserRole.MEMBER, memberPin, "#EC4899", "I6", null, true),
-                new User("Integrante 7", UserRole.MEMBER, memberPin, "#06B6D4", "I7", null, true)
+                new User("Admin", UserRole.ADMIN, adminPin, "#52525b", "AD", null, true),
+                new User("Integrante 2", UserRole.MEMBER, memberPin, "#3d6b59", "I2", null, true),
+                new User("Integrante 3", UserRole.MEMBER, memberPin, "#3b5978", "I3", null, true),
+                new User("Integrante 4", UserRole.MEMBER, memberPin, "#9a5b3c", "I4", null, true),
+                new User("Integrante 5", UserRole.MEMBER, memberPin, "#8b6f3d", "I5", null, true),
+                new User("Integrante 6", UserRole.MEMBER, memberPin, "#7c4d63", "I6", null, true),
+                new User("Integrante 7", UserRole.MEMBER, memberPin, "#2f6a6b", "I7", null, true)
         );
         userRepository.saveAll(initialUsers);
     }

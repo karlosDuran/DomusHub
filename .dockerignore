@@ -1,4 +1,5 @@
 .git
+.agents
 .env
 data
 backend/target
