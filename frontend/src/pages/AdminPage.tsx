@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Cpu, Edit3, Plus, Save, Settings, Shield, Users } from 'lucide-react';
+import { Activity, Check, Cpu, Edit3, Plus, Save, Settings, Shield, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { AdminUser, api, ApiError, UserRole } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { AiLabView } from '../components/admin/AiLabView';
+import { ServerHealthView } from '../components/admin/ServerHealthView';
 import { Avatar } from '../components/ui/Avatar';
 import { Button } from '../components/ui/Button';
 import { ResponsiveSheet } from '../components/ui/ResponsiveSheet';
@@ -39,7 +40,7 @@ const TIME_24H_OPTIONS: Array<{ value: string; label: string }> = Array.from(
 
 export function AdminPage() {
   const { user, refreshMe } = useAuth();
-  const [tab, setTab] = useState<'users' | 'ai' | 'settings'>('users');
+  const [tab, setTab] = useState<'users' | 'ai' | 'health' | 'settings'>('users');
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [settings, setSettings] = useState<Record<string, unknown>>({});
   const [loading, setLoading] = useState(true);
@@ -185,7 +186,7 @@ export function AdminPage() {
           value={tab}
           onValueChange={setTab}
           layoutId="admin-tabs-pill"
-          className="sm:w-[360px]"
+          className="sm:w-[460px]"
           options={[
             {
               value: 'users',
@@ -197,6 +198,11 @@ export function AdminPage() {
               value: 'ai',
               label: 'Lab IA',
               icon: <Cpu className="w-4 h-4" />
+            },
+            {
+              value: 'health',
+              label: 'Salud',
+              icon: <Activity className="w-4 h-4" />
             },
             {
               value: 'settings',
@@ -270,6 +276,8 @@ export function AdminPage() {
         </div>
       ) : tab === 'ai' ? (
         <AiLabView />
+      ) : tab === 'health' ? (
+        <ServerHealthView />
       ) : (
         <form onSubmit={handleSaveSettings} className="surface-card p-5 sm:p-6 rounded-2xl space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
