@@ -12,9 +12,37 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+const CACHED_USER_KEY = 'casahub_last_user_v1';
+
+function readCachedUser(): UserMe | null {
+  try {
+    const raw = localStorage.getItem(CACHED_USER_KEY);
+    return raw ? (JSON.parse(raw) as UserMe) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedUser(u: UserMe | null) {
+  try {
+    if (u) {
+      localStorage.setItem(CACHED_USER_KEY, JSON.stringify(u));
+    } else {
+      localStorage.removeItem(CACHED_USER_KEY);
+    }
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<UserMe | null>(null);
+  const [user, setUserState] = useState<UserMe | null>(null);
   const [loading, setLoading] = useState(true);
+
+  const setUser = useCallback((next: UserMe | null) => {
+    setUserState(next);
+    writeCachedUser(next);
+  }, []);
 
   const refreshMe = useCallback(async () => {
     try {
@@ -23,11 +51,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         setUser(null);
+      } else if (err instanceof ApiError && err.isServerUnavailable) {
+        const cached = readCachedUser();
+        if (cached) {
+          setUserState(cached);
+        }
       }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [setUser]);
 
   useEffect(() => {
     refreshMe();

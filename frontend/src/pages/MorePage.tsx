@@ -37,7 +37,7 @@ export function MorePage() {
           title: 'Directorio de Casa',
           subtitle: 'Gas, agua, técnicos y garantías disponibles offline',
           icon: Phone,
-          badge: 'Fase 5'
+          to: '/directorio'
         }
       ]
     },

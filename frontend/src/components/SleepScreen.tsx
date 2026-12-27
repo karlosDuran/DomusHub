@@ -50,7 +50,7 @@ export function SleepScreen() {
               title: 'Directorio de Casa (Offline)',
               subtitle: 'Teléfonos de gas, agua y técnicos',
               icon: Phone,
-              path: '/mas'
+              path: '/directorio'
             },
             {
               title: 'Agenda de Hoy (Offline)',
