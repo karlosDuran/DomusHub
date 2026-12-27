@@ -54,7 +54,7 @@ export function MorePage() {
           title: 'Menú Semanal y Recetario',
           subtitle: 'Planeación conectada a la Lista de Compras',
           icon: UtensilsCrossed,
-          badge: 'Fase 6'
+          to: '/menu'
         },
         {
           title: 'Agente IA Familiar',
