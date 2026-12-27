@@ -1,13 +1,18 @@
 import { useState } from 'react';
 import { Calendar, Moon, Phone, RefreshCw, ShoppingCart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { useOffline } from '../context/OfflineContext';
 import { Button } from './ui/Button';
 
 export function SleepScreen() {
+  const { user } = useAuth();
   const { retryConnection, setDismissSleepScreen, isOffline } = useOffline();
   const [checking, setChecking] = useState(false);
   const navigate = useNavigate();
+
+  const sleepStart = user?.sleepStart || '00:00';
+  const sleepEnd = user?.sleepEnd || '08:00';
 
   const handleRetry = async () => {
     setChecking(true);
@@ -34,7 +39,7 @@ export function SleepScreen() {
           <p className="text-[14px] text-ink-muted leading-relaxed">
             {isOffline
               ? 'No detectamos red en tu dispositivo. Puedes consultar tus vistas guardadas sin señal.'
-              : 'El servidor descansa de 10:00 PM a 8:00 AM para ahorrar energía. Vuelve a las 8:00 AM o abre una vista offline:'}
+              : `El servidor descansa de ${sleepStart} a ${sleepEnd} hrs para ahorrar energía. Vuelve a las ${sleepEnd} hrs o abre una vista offline:`}
           </p>
         </div>
 

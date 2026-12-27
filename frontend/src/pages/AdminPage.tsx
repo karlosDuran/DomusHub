@@ -25,6 +25,18 @@ const MINERAL_PALETTE = [
 const INPUT_CLASS =
   'w-full min-h-[46px] px-3.5 rounded-xl border border-line-strong bg-subtle text-[16px] sm:text-[14.5px] text-ink placeholder:text-ink-subtle focus:border-ink';
 
+const TIME_24H_OPTIONS: Array<{ value: string; label: string }> = Array.from(
+  { length: 24 * 4 },
+  (_, idx) => {
+    const h = Math.floor(idx / 4);
+    const m = (idx % 4) * 15;
+    const value = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    const suffix =
+      value === '00:00' ? ' (Medianoche)' : value === '12:00' ? ' (Mediodía)' : '';
+    return { value, label: `${value} hrs${suffix}` };
+  }
+);
+
 export function AdminPage() {
   const { user, refreshMe } = useAuth();
   const [tab, setTab] = useState<'users' | 'ai' | 'settings'>('users');
@@ -290,30 +302,85 @@ export function AdminPage() {
               />
             </div>
 
-            <div>
-              <label htmlFor="s-sleep-start" className="block text-[13px] font-medium text-ink-muted mb-1.5">
-                Inicio descanso nocturno
-              </label>
-              <input
-                id="s-sleep-start"
-                type="time"
-                value={String(settings.sleep_start ?? '22:00')}
-                onChange={(e) => setSettings({ ...settings, sleep_start: e.target.value })}
-                className={`${INPUT_CLASS} tabular-nums`}
-              />
-            </div>
+            <div className="sm:col-span-2 rounded-xl border border-line bg-subtle/60 p-4 space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-[14px] font-semibold text-ink">
+                    Apagado automático nocturno del servidor
+                  </div>
+                  <div className="text-[12.5px] text-ink-muted">
+                    {settings.sleep_enabled === false
+                      ? 'Desactivado — el servidor permanece encendido las 24 horas.'
+                      : 'Ubuntu lee este horario en formato 24h y programa apagado y encendido RTC automáticamente.'}
+                  </div>
+                </div>
+                <Switch
+                  checked={settings.sleep_enabled !== false}
+                  onCheckedChange={(checked) =>
+                    setSettings({ ...settings, sleep_enabled: checked })
+                  }
+                />
+              </div>
 
-            <div>
-              <label htmlFor="s-sleep-end" className="block text-[13px] font-medium text-ink-muted mb-1.5">
-                Fin descanso nocturno
-              </label>
-              <input
-                id="s-sleep-end"
-                type="time"
-                value={String(settings.sleep_end ?? '08:00')}
-                onChange={(e) => setSettings({ ...settings, sleep_end: e.target.value })}
-                className={`${INPUT_CLASS} tabular-nums`}
-              />
+              {settings.sleep_enabled !== false && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                  <div>
+                    <label
+                      htmlFor="s-sleep-start"
+                      className="block text-[13px] font-medium text-ink-muted mb-1.5"
+                    >
+                      Hora de apagado (formato 24h)
+                    </label>
+                    <select
+                      id="s-sleep-start"
+                      value={String(settings.sleep_start ?? '00:00')}
+                      onChange={(e) => setSettings({ ...settings, sleep_start: e.target.value })}
+                      className={`${INPUT_CLASS} tabular-nums`}
+                    >
+                      {!TIME_24H_OPTIONS.some(
+                        (o) => o.value === String(settings.sleep_start ?? '00:00')
+                      ) && (
+                        <option value={String(settings.sleep_start)}>
+                          {String(settings.sleep_start)} hrs
+                        </option>
+                      )}
+                      {TIME_24H_OPTIONS.map((o) => (
+                        <option key={o.value} value={o.value}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="s-sleep-end"
+                      className="block text-[13px] font-medium text-ink-muted mb-1.5"
+                    >
+                      Hora de encendido automático (formato 24h)
+                    </label>
+                    <select
+                      id="s-sleep-end"
+                      value={String(settings.sleep_end ?? '08:00')}
+                      onChange={(e) => setSettings({ ...settings, sleep_end: e.target.value })}
+                      className={`${INPUT_CLASS} tabular-nums`}
+                    >
+                      {!TIME_24H_OPTIONS.some(
+                        (o) => o.value === String(settings.sleep_end ?? '08:00')
+                      ) && (
+                        <option value={String(settings.sleep_end)}>
+                          {String(settings.sleep_end)} hrs
+                        </option>
+                      )}
+                      {TIME_24H_OPTIONS.map((o) => (
+                        <option key={o.value} value={o.value}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div>
