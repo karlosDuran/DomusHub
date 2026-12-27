@@ -521,5 +521,115 @@ public class LocalAiService {
         return t.length() > 160 ? t.substring(0, 160) + "..." : t;
     }
 
+    public record AgentToolCall(String id, String name, String argumentsJson) {}
+
+    public record AgentTurnResult(
+            String content,
+            List<AgentToolCall> toolCalls,
+            String modelUsed,
+            long latencyMs
+    ) {}
+
+    public AgentTurnResult chatWithTools(
+            List<Map<String, Object>> messages,
+            List<Map<String, Object>> tools,
+            String modelOverride
+    ) {
+        AiDtos.AiConfigDto config = getConfig();
+        String model = (modelOverride != null && !modelOverride.isBlank())
+                ? modelOverride.trim()
+                : config.agentModel();
+
+        queueDepth.incrementAndGet();
+        try {
+            gpuSemaphore.acquire();
+            activeModel.set(model);
+            currentJob.set("Agente IA (" + model + ")");
+
+            long startNs = System.nanoTime();
+            JsonNode root = invokeAgentCompletion(model, messages, tools, config.visionTimeoutSec(), true);
+            long latencyMs = Math.max(1L, (System.nanoTime() - startNs) / 1_000_000L);
+
+            JsonNode msg = root.path("choices").path(0).path("message");
+            String rawContent = msg.path("content").asText("");
+            String cleanContent = THINK_BLOCK.matcher(rawContent).replaceAll("").trim();
+
+            List<AgentToolCall> calls = new ArrayList<>();
+            JsonNode tcNode = msg.path("tool_calls");
+            if (tcNode.isArray()) {
+                int idx = 0;
+                for (JsonNode tc : tcNode) {
+                    String callId = tc.path("id").asText("call_" + (++idx));
+                    JsonNode fn = tc.path("function");
+                    String fnName = fn.path("name").asText("");
+                    if (fnName.isBlank()) continue;
+                    String argsJson = fn.path("arguments").isTextual()
+                            ? fn.path("arguments").asText("{}")
+                            : fn.path("arguments").toString();
+                    calls.add(new AgentToolCall(callId, fnName, argsJson));
+                }
+            }
+
+            return new AgentTurnResult(cleanContent, calls, model, latencyMs);
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+            throw new BusinessRuleException("AI_INTERRUPTED", "Se interrumpió la espera en la cola de IA.", HttpStatus.SERVICE_UNAVAILABLE);
+        } finally {
+            activeModel.set(null);
+            currentJob.set(null);
+            if (gpuSemaphore.availablePermits() == 0) {
+                gpuSemaphore.release();
+            }
+            queueDepth.decrementAndGet();
+        }
+    }
+
+    private JsonNode invokeAgentCompletion(
+            String model,
+            List<Map<String, Object>> messages,
+            List<Map<String, Object>> tools,
+            int timeoutSec,
+            boolean includeTools
+    ) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("model", model);
+        body.put("temperature", 0.2);
+        body.put("max_tokens", 1024);
+        body.put("messages", messages);
+        if (includeTools && tools != null && !tools.isEmpty()) {
+            body.put("tools", tools);
+            body.put("tool_choice", "auto");
+        }
+
+        String url = normalizedBaseUrl() + "/chat/completions";
+        RestClient client = buildClient(timeoutSec);
+
+        try {
+            String resp = client.post()
+                    .uri(url)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(body)
+                    .retrieve()
+                    .body(String.class);
+            return objectMapper.readTree(resp == null ? "{}" : resp);
+        } catch (RestClientResponseException ex) {
+            if (includeTools && ex.getStatusCode().is4xxClientError()) {
+                log.info("Motor IA rechazó tool calling ({}), reintentando sin herramientas.", ex.getStatusCode());
+                return invokeAgentCompletion(model, messages, tools, timeoutSec, false);
+            }
+            throw new BusinessRuleException(
+                    "AI_ENGINE_ERROR",
+                    "Error del motor IA local (HTTP " + ex.getStatusCode().value() + "): " + safeSnippet(ex.getResponseBodyAsString()),
+                    HttpStatus.BAD_GATEWAY
+            );
+        } catch (Exception ex) {
+            throw new BusinessRuleException(
+                    "AI_UNAVAILABLE",
+                    "No se pudo conectar con el servidor de IA local (" + normalizedBaseUrl() + "). Verifica que llama-server esté encendido.",
+                    HttpStatus.SERVICE_UNAVAILABLE
+            );
+        }
+    }
+
     private record CompletionResult(String content, int promptTokens, int completionTokens) {}
 }
