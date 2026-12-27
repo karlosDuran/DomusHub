@@ -47,6 +47,15 @@ public class AppSettingService {
                 .orElse(defaultValue);
     }
 
+    @Transactional(readOnly = true)
+    public double getDouble(String key, double defaultValue) {
+        return repository.findById(key)
+                .map(AppSetting::getSettingValue)
+                .filter(n -> n != null && n.isNumber())
+                .map(JsonNode::asDouble)
+                .orElse(defaultValue);
+    }
+
     @Transactional
     public void putIfAbsent(String key, Object value) {
         if (!repository.existsById(key)) {
