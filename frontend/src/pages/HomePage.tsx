@@ -1,30 +1,37 @@
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  AlertTriangle,
   ArrowUpRight,
+  Bot,
+  Calendar,
   Camera,
   CheckCircle2,
   CheckSquare,
   Package,
+  Phone,
   Receipt,
-  Shield
+  ScanBarcode,
+  Send,
+  Shield,
+  ShoppingCart,
+  UtensilsCrossed,
+  Wrench,
+  Zap
 } from 'lucide-react';
-import { toast } from 'sonner';
-import { api, ApiError, Profile, StoredImage } from '../api/client';
-import { inventoryApi, InventorySummary } from '../api/inventory';
-import { ExpenseSummary, receiptsApi } from '../api/receipts';
-import { CutoffInfo, tasksApi } from '../api/tasks';
+import { api, Profile } from '../api/client';
+import { dashboardApi, DashboardToday } from '../api/agentDashboard';
+import { LAYER_LABELS } from '../api/calendarMeals';
 import { useAuth } from '../context/AuthContext';
-import { CameraCaptureButton } from '../components/CameraCaptureButton';
 import { Avatar } from '../components/ui/Avatar';
 import { Button } from '../components/ui/Button';
-import { ResponsiveSheet } from '../components/ui/ResponsiveSheet';
-import { CompressedImageResult } from '../utils/compressImage';
 
-function parseHHMM(val: string, fallbackMinutes: number): number {
-  const [h, m] = (val || '').split(':').map(Number);
-  if (Number.isFinite(h) && Number.isFinite(m)) return h * 60 + m;
-  return fallbackMinutes;
+function formatMxn(v: number): string {
+  return new Intl.NumberFormat('es-MX', {
+    style: 'currency',
+    currency: 'MXN',
+    maximumFractionDigits: 0
+  }).format(v || 0);
 }
 
 export function HomePage() {
@@ -33,17 +40,9 @@ export function HomePage() {
 
   const [now, setNow] = useState(() => new Date());
   const [profiles, setProfiles] = useState<Profile[]>([]);
-  const [cutoffInfo, setCutoffInfo] = useState<CutoffInfo | null>(null);
-  const [invSummary, setInvSummary] = useState<InventorySummary | null>(null);
-  const [expSummary, setExpSummary] = useState<ExpenseSummary | null>(null);
-  const [cameraSheetOpen, setCameraSheetOpen] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
-  const [lastUpload, setLastUpload] = useState<{
-    image: StoredImage;
-    originalKb: number;
-    clientCompressedKb: number;
-  } | null>(null);
+  const [dashboard, setDashboard] = useState<DashboardToday | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [agentQuery, setAgentQuery] = useState('');
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 30_000);
@@ -51,13 +50,13 @@ export function HomePage() {
   }, []);
 
   useEffect(() => {
-    api.getProfiles().then(setProfiles).catch(() => {});
-    tasksApi.getCutoffInfo().then(setCutoffInfo).catch(() => {});
-    inventoryApi.summary().then(setInvSummary).catch(() => {});
-    receiptsApi.summary().then(setExpSummary).catch(() => {});
+    Promise.all([
+      dashboardApi.getToday().then(setDashboard).catch(() => {}),
+      api.getProfiles().then(setProfiles).catch(() => {})
+    ]).finally(() => setLoading(false));
   }, []);
 
-  const { dateLabel, timeLabel, dayProgressPct, remainingLabel } = useMemo(() => {
+  const { dateLabel, timeLabel } = useMemo(() => {
     const dateFmt = new Intl.DateTimeFormat('es-MX', {
       weekday: 'long',
       day: 'numeric',
@@ -72,144 +71,477 @@ export function HomePage() {
       timeZone: 'America/Merida'
     }).format(now);
 
-    const [hh, mm] = timeFmt.split(':').map(Number);
-    const currentMin = (Number.isFinite(hh) ? hh : 12) * 60 + (Number.isFinite(mm) ? mm : 0);
-    const startMin = parseHHMM(user?.sleepEnd || '08:00', 8 * 60);
-    const endMin = parseHHMM(user?.sleepStart || '22:00', 22 * 60);
-    const span = Math.max(60, endMin - startMin);
-    const pct = Math.max(0, Math.min(100, Math.round(((currentMin - startMin) / span) * 100)));
-
-    const remMin = Math.max(0, endMin - currentMin);
-    const remH = Math.floor(remMin / 60);
-    const remM = remMin % 60;
-    const rem =
-      remMin === 0
-        ? 'En horario de descanso'
-        : remH > 0
-          ? `${remH}h ${remM}m antes del descanso`
-          : `${remM}m antes del descanso`;
-
     return {
       dateLabel: dateFmt.charAt(0).toUpperCase() + dateFmt.slice(1),
-      timeLabel: timeFmt,
-      dayProgressPct: pct,
-      remainingLabel: rem
+      timeLabel: timeFmt
     };
-  }, [now, user?.sleepEnd, user?.sleepStart]);
+  }, [now]);
 
-  const handlePhotoTest = async (compressed: CompressedImageResult) => {
-    setUploadError(null);
-    setUploading(true);
-    try {
-      const stored = await api.uploadMedia(compressed.file, 'general');
-      setLastUpload({
-        image: stored,
-        originalKb: Math.round(compressed.originalBytes / 1024),
-        clientCompressedKb: Math.round(compressed.compressedBytes / 1024)
-      });
-      toast.success('Foto guardada de forma privada');
-    } catch (err) {
-      const msg = err instanceof ApiError ? err.message : 'No se pudo subir la imagen.';
-      setUploadError(msg);
-      toast.error(msg);
-    } finally {
-      setUploading(false);
+  const handleAskAgent = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = agentQuery.trim();
+    if (!q) {
+      navigate('/agente');
+      return;
     }
+    navigate(`/agente?q=${encodeURIComponent(q)}`);
   };
 
-  const spaces = [
+  const alerts = useMemo(() => {
+    if (!dashboard) return [];
+    const list: Array<{
+      id: string;
+      title: string;
+      detail: string;
+      tone: 'danger' | 'warning';
+      icon: typeof AlertTriangle;
+      to: string;
+    }> = [];
+
+    const expiringTotal =
+      dashboard.inventorySummary.expiredCount +
+      dashboard.inventorySummary.expiringWithin7DaysCount;
+    if (expiringTotal > 0) {
+      const names = dashboard.expiringProducts
+        .slice(0, 3)
+        .map((p) => p.name)
+        .join(', ');
+      list.push({
+        id: 'expiring',
+        title: `${expiringTotal} ${expiringTotal === 1 ? 'producto por caducar' : 'productos por caducar'}`,
+        detail: names || 'Revisa el refrigerador y alacena',
+        tone: dashboard.inventorySummary.expiredCount > 0 ? 'danger' : 'warning',
+        icon: Package,
+        to: '/inventario'
+      });
+    }
+
+    if (dashboard.inventorySummary.lowStockCount > 0) {
+      list.push({
+        id: 'low-stock',
+        title: `${dashboard.inventorySummary.lowStockCount} en stock bajo`,
+        detail: `${dashboard.inventorySummary.shoppingPendingCount} artículos en Lista de Compras`,
+        tone: 'warning',
+        icon: ShoppingCart,
+        to: '/inventario?tab=shopping'
+      });
+    }
+
+    if (dashboard.upcomingBills.length > 0) {
+      const first = dashboard.upcomingBills[0];
+      const hasOverdue = dashboard.upcomingBills.some((b) => b.status === 'OVERDUE');
+      list.push({
+        id: 'bills',
+        title: `${dashboard.upcomingBills.length} ${dashboard.upcomingBills.length === 1 ? 'recibo próximo' : 'recibos próximos'}`,
+        detail: `${first.name} · ${formatMxn(first.estimatedAmount)}`,
+        tone: hasOverdue ? 'danger' : 'warning',
+        icon: Zap,
+        to: '/servicios'
+      });
+    }
+
+    if (
+      dashboard.cfeMonitor.dacStatus === 'WARNING' ||
+      dashboard.cfeMonitor.dacStatus === 'DANGER_DAC'
+    ) {
+      list.push({
+        id: 'cfe-dac',
+        title:
+          dashboard.cfeMonitor.dacStatus === 'DANGER_DAC'
+            ? 'Alerta CFE: límite DAC alcanzado'
+            : 'Monitor CFE: acercándose a tarifa DAC',
+        detail: `Promedio ${Math.round(dashboard.cfeMonitor.rollingMonthlyAvgKwh)} / ${dashboard.cfeMonitor.dacMonthlyLimitKwh} kWh/mes`,
+        tone: dashboard.cfeMonitor.dacStatus === 'DANGER_DAC' ? 'danger' : 'warning',
+        icon: Zap,
+        to: '/servicios'
+      });
+    }
+
+    if (dashboard.upcomingMaintenance.length > 0) {
+      const first = dashboard.upcomingMaintenance[0];
+      list.push({
+        id: 'maintenance',
+        title: `${dashboard.upcomingMaintenance.length} ${dashboard.upcomingMaintenance.length === 1 ? 'mantenimiento pendiente' : 'mantenimientos pendientes'}`,
+        detail: first.name,
+        tone: first.status === 'OVERDUE' ? 'danger' : 'warning',
+        icon: Wrench,
+        to: '/directorio'
+      });
+    }
+
+    return list;
+  }, [dashboard]);
+
+  const quickShortcuts = [
     {
-      name: 'Tareas',
-      detail: cutoffInfo?.activeCycle
-        ? `${cutoffInfo.activeCycle.label} · ${cutoffInfo.pendingTaskCount} pendientes`
-        : 'Kanban familiar, rotación semanal y evidencias',
-      stage: cutoffInfo ? `${cutoffInfo.pendingTaskCount} pend.` : 'Activo',
-      icon: CheckSquare,
-      to: '/tareas'
-    },
-    {
-      name: 'Inventario',
-      detail: invSummary
-        ? `${invSummary.totalProducts} productos · ${invSummary.lowStockCount} stock bajo · ${invSummary.shoppingPendingCount} en compras`
-        : 'Código de barras, caducidad y lista offline',
-      stage: invSummary
-        ? invSummary.expiredCount + invSummary.expiringWithin7DaysCount > 0
-          ? `${invSummary.expiredCount + invSummary.expiringWithin7DaysCount} caduc.`
-          : `${invSummary.shoppingPendingCount} compras`
-        : 'Activo',
-      icon: Package,
-      to: '/inventario'
-    },
-    {
-      name: 'Gastos',
-      detail: expSummary
-        ? `${expSummary.receiptCount} recibos este mes · escáner IA local`
-        : 'Escáner de recibos con IA local y resúmenes',
-      stage: expSummary
-        ? new Intl.NumberFormat('es-MX', {
-            style: 'currency',
-            currency: 'MXN',
-            maximumFractionDigits: 0
-          }).format(expSummary.totalAmount)
-        : 'Activo',
+      label: 'Escanear recibo',
+      hint: 'Ticket IA local',
       icon: Receipt,
-      to: '/gastos'
+      to: '/gastos?scan=inventory'
+    },
+    {
+      label: 'Código de barras',
+      hint: 'Sumar o descontar',
+      icon: ScanBarcode,
+      to: '/inventario?scan=1'
+    },
+    {
+      label: 'Lista de compras',
+      hint: dashboard
+        ? `${dashboard.inventorySummary.shoppingPendingCount} pendientes`
+        : 'Modo offline',
+      icon: ShoppingCart,
+      to: '/inventario?tab=shopping'
+    },
+    {
+      label: 'Directorio',
+      hint: 'Gas, agua y técnicos',
+      icon: Phone,
+      to: '/directorio'
     }
   ];
 
+  const todayMeals = [
+    { label: 'Desayuno', slot: dashboard?.todayMenu?.breakfast ?? null },
+    { label: 'Comida', slot: dashboard?.todayMenu?.lunch ?? null },
+    { label: 'Cena', slot: dashboard?.todayMenu?.dinner ?? null }
+  ];
+
   return (
-    <div className="space-y-6">
-      {/* Studio Editorial Header with Live Mérida Time */}
-      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div className="space-y-5 sm:space-y-6">
+      {/* Studio Editorial Header */}
+      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <h1 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.03em] text-ink leading-tight">
             Hola, {user?.name}
           </h1>
-          <p className="text-[15px] text-ink-muted mt-1">{dateLabel}</p>
+          <p className="text-[14.5px] text-ink-muted mt-0.5">{dateLabel}</p>
         </div>
 
-        <div className="flex items-center gap-3 self-start sm:self-auto">
-          <div className="surface-card rounded-full px-3.5 py-2 flex items-center gap-2.5 text-[13px] font-medium text-ink-muted">
+        <div className="flex items-center gap-2.5 self-start sm:self-auto">
+          <div className="surface-card rounded-full px-3.5 py-2 flex items-center gap-2 text-[12.5px] font-medium text-ink-muted">
             <span className="w-2 h-2 rounded-full bg-ok live-dot shrink-0" />
             <span>Mérida</span>
             <span className="text-ink-subtle">·</span>
             <span className="font-semibold text-ink tabular-nums">{timeLabel}</span>
+            <span className="text-ink-subtle">·</span>
+            <span className="tabular-nums">
+              {dashboard && !dashboard.sleepEnabled
+                ? '24h'
+                : `${dashboard?.sleepEnd || user?.sleepEnd || '08:00'}–${
+                    dashboard?.sleepStart || user?.sleepStart || '00:00'
+                  }`}
+            </span>
           </div>
         </div>
       </header>
 
-      {/* Asymmetric 2-Column Bento (Phone: 1 col | Tablet & Desktop: 7 + 5 cols) */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
-        {/* Primary Spotlight Card: Live Household Status & Family Profiles */}
-        <section className="md:col-span-7 surface-card rounded-[20px] p-5 sm:p-6 flex flex-col justify-between gap-6">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-ink">
-                Hogar conectado
-              </h2>
-              <span className="text-[12.5px] font-medium text-ink-subtle tabular-nums">
-                {user?.sleepEnd || '08:00'} — {user?.sleepStart || '22:00'}
+      {/* Ask Family AI Agent Bar */}
+      <form
+        onSubmit={handleAskAgent}
+        className="surface-card rounded-2xl p-2 flex items-center gap-2"
+      >
+        <div className="w-10 h-10 rounded-xl bg-subtle border border-line flex items-center justify-center text-ink shrink-0">
+          <Bot className="w-[18px] h-[18px]" strokeWidth={1.9} />
+        </div>
+        <input
+          type="text"
+          value={agentQuery}
+          onChange={(e) => setAgentQuery(e.target.value)}
+          placeholder={`Pregúntale al Agente IA (${dashboard?.activeAgentModel || 'local'})…`}
+          className="flex-1 min-h-[42px] bg-transparent text-[16px] sm:text-[14.5px] text-ink placeholder:text-ink-subtle focus:outline-none px-1"
+        />
+        <Button type="submit" size="sm" className="shrink-0">
+          <Send className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">Preguntar</span>
+        </Button>
+      </form>
+
+      {/* 4 Tactile Quick Shortcuts */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+        {quickShortcuts.map(({ label, hint, icon: Icon, to }) => (
+          <button
+            key={label}
+            type="button"
+            onClick={() => navigate(to)}
+            className="surface-card-interactive rounded-2xl p-3.5 sm:p-4 text-left flex items-center gap-3 cursor-pointer"
+          >
+            <div className="w-10 h-10 rounded-xl bg-subtle border border-line flex items-center justify-center text-ink shrink-0">
+              <Icon className="w-[18px] h-[18px]" strokeWidth={1.85} />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[14px] font-semibold text-ink truncate">{label}</div>
+              <div className="text-[12px] text-ink-muted truncate">{hint}</div>
+            </div>
+          </button>
+        ))}
+      </section>
+
+      {/* Prioritized Alerts Strip */}
+      {!loading && alerts.length > 0 && (
+        <section className="space-y-2.5">
+          <h2 className="text-[13px] font-semibold text-ink-muted px-0.5">
+            Atención prioritaria
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+            {alerts.map(({ id, title, detail, tone, icon: Icon, to }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => navigate(to)}
+                className={`pressable rounded-2xl border p-3.5 text-left flex items-start gap-3 transition-colors cursor-pointer ${
+                  tone === 'danger'
+                    ? 'bg-danger-soft/60 border-danger/30 hover:bg-danger-soft'
+                    : 'bg-warning-soft/50 border-warning/30 hover:bg-warning-soft/80'
+                }`}
+              >
+                <div
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                    tone === 'danger'
+                      ? 'bg-danger-soft text-danger'
+                      : 'bg-warning-soft text-warning'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[13.5px] font-semibold text-ink leading-snug">{title}</div>
+                  <div className="text-[12px] text-ink-muted truncate mt-0.5">{detail}</div>
+                </div>
+                <ArrowUpRight className="w-4 h-4 text-ink-subtle shrink-0 mt-0.5" />
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Main 2-Column Hoy en Casa Bento */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+        {/* Left Column: My Tasks + Today's Agenda */}
+        <div className="lg:col-span-7 space-y-4">
+          {/* My Pending Tasks */}
+          <section className="surface-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <CheckSquare className="w-4 h-4 text-ink" strokeWidth={1.9} />
+                <h2 className="text-[15.5px] font-semibold text-ink">Mis tareas pendientes</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/tareas')}
+                className="text-[12.5px] font-semibold text-ink-muted hover:text-ink inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>Ver tablero</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            {dashboard?.cutoffInfo?.activeCycle && (
+              <div className="px-3 py-2 rounded-xl bg-subtle border border-line flex items-center justify-between text-[12px] text-ink-muted">
+                <span>{dashboard.cutoffInfo.activeCycle.label}</span>
+                <span className="font-semibold text-ink tabular-nums">
+                  {dashboard.cutoffInfo.pendingTaskCount} en casa
+                </span>
+              </div>
+            )}
+
+            {loading ? (
+              <div className="h-24 rounded-xl bg-subtle animate-pulse" />
+            ) : !dashboard || dashboard.myPendingTasks.length === 0 ? (
+              <div className="rounded-xl border border-line bg-subtle/60 p-4 flex items-center gap-2.5 text-[13.5px] text-ink-muted">
+                <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
+                <span>¡No tienes tareas pendientes asignadas por ahora!</span>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {dashboard.myPendingTasks.slice(0, 5).map((task) => (
+                  <button
+                    key={task.id}
+                    type="button"
+                    onClick={() => navigate('/tareas')}
+                    className="pressable w-full px-3.5 py-2.5 rounded-xl bg-subtle border border-line hover:bg-elevated flex items-center justify-between gap-2 text-left cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-[14px] font-semibold text-ink truncate">
+                        {task.title}
+                      </div>
+                      <div className="text-[12px] text-ink-muted">
+                        {task.status === 'IN_PROGRESS' ? 'En progreso' : 'Por hacer'}
+                        {task.dueDate ? ` · Vence ${task.dueDate}` : ''}
+                      </div>
+                    </div>
+
+                    {task.requirePhoto && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface border border-line text-[11px] font-semibold text-ink-muted shrink-0">
+                        <Camera className="w-3 h-3" />
+                        Foto
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Today's Calendar Agenda */}
+          <section className="surface-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-ink" strokeWidth={1.9} />
+                <h2 className="text-[15.5px] font-semibold text-ink">Agenda de hoy</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/calendario')}
+                className="text-[12.5px] font-semibold text-ink-muted hover:text-ink inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>Calendario</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            {loading ? (
+              <div className="h-24 rounded-xl bg-subtle animate-pulse" />
+            ) : !dashboard || dashboard.todayAgenda.length === 0 ? (
+              <div className="rounded-xl border border-line bg-subtle/60 p-4 text-[13.5px] text-ink-muted">
+                Sin horarios, salidas ni vencimientos programados para hoy.
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {dashboard.todayAgenda.slice(0, 6).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => navigate('/calendario')}
+                    className="pressable w-full px-3.5 py-2.5 rounded-xl bg-subtle border border-line hover:bg-elevated flex items-center justify-between gap-3 text-left cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-[14px] font-semibold text-ink truncate">
+                        {item.title}
+                      </div>
+                      <div className="text-[12px] text-ink-muted tabular-nums">
+                        {item.allDay
+                          ? 'Todo el día'
+                          : item.endTime
+                          ? `${item.startTime} – ${item.endTime}`
+                          : item.startTime || ''}{' '}
+                        · {LAYER_LABELS[item.layer]}
+                      </div>
+                    </div>
+
+                    {item.participants.length > 0 && (
+                      <div className="flex -space-x-1.5 shrink-0">
+                        {item.participants.slice(0, 3).map((p) => (
+                          <Avatar
+                            key={p.id}
+                            initials={p.avatarInitials}
+                            color={p.avatarColor}
+                            size="xs"
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+
+        {/* Right Column: Today's Menu + Month Expenses + Family Strip */}
+        <div className="lg:col-span-5 space-y-4">
+          {/* Today's Menu */}
+          <section className="surface-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <UtensilsCrossed className="w-4 h-4 text-ink" strokeWidth={1.9} />
+                <h2 className="text-[15.5px] font-semibold text-ink">Menú de hoy</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/menu')}
+                className="text-[12.5px] font-semibold text-ink-muted hover:text-ink inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>Ver semana</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              {todayMeals.map(({ label, slot }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => navigate('/menu')}
+                  className="pressable w-full px-3.5 py-2.5 rounded-xl bg-subtle border border-line hover:bg-elevated flex items-center justify-between gap-3 text-left cursor-pointer"
+                >
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-semibold uppercase tracking-wide text-ink-subtle">
+                      {label}
+                    </div>
+                    <div
+                      className={`text-[14px] truncate ${
+                        slot ? 'font-semibold text-ink' : 'text-ink-subtle'
+                      }`}
+                    >
+                      {slot ? slot.displayTitle : 'Sin asignar'}
+                    </div>
+                  </div>
+                  {slot?.cook && (
+                    <Avatar
+                      initials={slot.cook.avatarInitials}
+                      color={slot.cook.avatarColor}
+                      size="xs"
+                    />
+                  )}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* Month Expenses & CFE Snapshot */}
+          <section className="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Receipt className="w-4 h-4 text-ink" strokeWidth={1.9} />
+                <h2 className="text-[15.5px] font-semibold text-ink">Gastos del mes</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/gastos')}
+                className="text-[12.5px] font-semibold text-ink-muted hover:text-ink inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>Detalle</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="flex items-baseline justify-between gap-2">
+              <div className="text-[28px] font-semibold tracking-[-0.03em] text-ink tabular-nums">
+                {formatMxn(dashboard?.monthExpenses?.totalAmount ?? 0)}
+              </div>
+              <span className="text-[12.5px] text-ink-muted tabular-nums">
+                {dashboard?.monthExpenses?.receiptCount ?? 0} recibos
               </span>
             </div>
 
-            {/* Real-time active schedule progress bar */}
-            <div className="space-y-2">
-              <div className="h-2 rounded-full bg-subtle overflow-hidden border border-line">
-                <div
-                  className="h-full rounded-full bg-ink transition-[width] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
-                  style={{ width: `${dayProgressPct}%` }}
-                />
-              </div>
-              <div className="flex items-center justify-between text-[12.5px] text-ink-muted tabular-nums">
-                <span>{remainingLabel}</span>
-                <span>{dayProgressPct}% del día</span>
-              </div>
+            <div className="pt-2.5 border-t border-line flex items-center justify-between text-[12.5px]">
+              <span className="text-ink-muted">Monitor CFE Yucatán</span>
+              <button
+                type="button"
+                onClick={() => navigate('/servicios')}
+                className="font-semibold text-ink hover:underline cursor-pointer tabular-nums"
+              >
+                {dashboard?.cfeMonitor?.periodsCounted
+                  ? `${Math.round(dashboard.cfeMonitor.rollingMonthlyAvgKwh)} kWh/mes`
+                  : 'Sin lecturas aún'}
+              </button>
             </div>
-          </div>
+          </section>
 
-          {/* Live Family Avatar Stack + Direct Action */}
-          <div className="pt-4 border-t border-line flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
+          {/* Family Connected Strip */}
+          <section className="surface-card rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <div className="flex items-center -space-x-2">
                 {profiles.slice(0, 7).map((p) => (
                   <Avatar
@@ -221,8 +553,8 @@ export function HomePage() {
                   />
                 ))}
               </div>
-              <div className="text-[13px] text-ink-muted tabular-nums">
-                {profiles.length > 0 ? `${profiles.length} perfiles` : 'Familia'}
+              <div className="text-[12.5px] text-ink-muted tabular-nums truncate">
+                {profiles.length || 7} integrantes
               </div>
             </div>
 
@@ -230,131 +562,16 @@ export function HomePage() {
               <Button
                 type="button"
                 variant="secondary"
+                size="sm"
                 onClick={() => navigate('/admin')}
-                className="text-[13px]"
               >
-                <Shield className="w-4 h-4 text-ink-muted" />
-                <span>Administrar</span>
+                <Shield className="w-3.5 h-3.5 text-ink-muted" />
+                <span>Admin</span>
               </Button>
             )}
-          </div>
-        </section>
-
-        {/* Secondary Card: Mobile Camera & Private Media Capture */}
-        <section className="md:col-span-5 surface-card rounded-[20px] p-5 sm:p-6 flex flex-col justify-between gap-4">
-          <div className="space-y-1.5">
-            <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-ink">
-              Captura móvil
-            </h2>
-            <p className="text-[13.5px] text-ink-muted leading-relaxed">
-              Comprime fotos en tu teléfono antes de subirlas a tu almacenamiento privado.
-            </p>
-          </div>
-
-          {lastUpload ? (
-            <button
-              type="button"
-              onClick={() => setCameraSheetOpen(true)}
-              className="pressable group relative overflow-hidden rounded-xl border border-line bg-subtle h-32 w-full cursor-pointer"
-            >
-              <img
-                src={lastUpload.image.url}
-                alt="Última foto subida"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-x-0 bottom-0 px-3 py-2 bg-gradient-to-t from-black/75 to-transparent text-left">
-                <span className="text-[11.5px] font-medium text-white tabular-nums">
-                  {lastUpload.originalKb} KB → {Math.round(lastUpload.image.sizeBytes / 1024)} KB
-                </span>
-              </div>
-            </button>
-          ) : (
-            <Button
-              type="button"
-              variant="primary"
-              size="lg"
-              onClick={() => setCameraSheetOpen(true)}
-              className="w-full"
-            >
-              <Camera className="w-[18px] h-[18px]" />
-              <span>Tomar o subir foto</span>
-            </Button>
-          )}
-        </section>
+          </section>
+        </div>
       </div>
-
-      {/* Minimal Monochrome Module Navigation Strip */}
-      <section className="space-y-3">
-        <h2 className="text-[14px] font-semibold text-ink-muted px-0.5">
-          Espacios de CasaHub
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {spaces.map(({ name, detail, stage, icon: Icon, to }) => (
-            <button
-              key={name}
-              type="button"
-              onClick={() => navigate(to)}
-              className="surface-card-interactive rounded-2xl p-4 sm:p-5 text-left flex flex-col justify-between gap-5 min-h-[124px] cursor-pointer"
-            >
-              <div className="flex items-center justify-between">
-                <Icon className="w-5 h-5 text-ink" strokeWidth={1.8} />
-                <span className="inline-flex items-center gap-1 text-[12px] font-medium text-ink-subtle tabular-nums">
-                  {stage}
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </span>
-              </div>
-              <div>
-                <div className="text-[15.5px] font-semibold text-ink tracking-[-0.01em]">
-                  {name}
-                </div>
-                <p className="text-[13px] text-ink-muted mt-0.5 leading-snug">{detail}</p>
-              </div>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* Camera & Private Media Sheet */}
-      <ResponsiveSheet
-        open={cameraSheetOpen}
-        onOpenChange={setCameraSheetOpen}
-        title="Captura y compresión"
-        description="Reduce automáticamente a ~200 KB en tu dispositivo antes de guardar."
-      >
-        <div className="space-y-4">
-          <CameraCaptureButton onCaptured={handlePhotoTest} disabled={uploading} />
-
-          {uploading && (
-            <p className="text-[14px] font-medium text-ink-muted">
-              Subiendo imagen comprimida al servidor...
-            </p>
-          )}
-
-          {uploadError && (
-            <div className="p-3 rounded-xl bg-danger-soft text-danger text-[14px] font-medium">
-              {uploadError}
-            </div>
-          )}
-
-          {lastUpload && (
-            <div className="rounded-xl border border-line bg-subtle p-3.5 space-y-3">
-              <div className="flex items-start gap-2 text-ok text-[13px] font-medium tabular-nums">
-                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>
-                  {lastUpload.originalKb} KB → {lastUpload.clientCompressedKb} KB (celular) →{' '}
-                  {Math.round(lastUpload.image.sizeBytes / 1024)} KB ({lastUpload.image.width}×
-                  {lastUpload.image.height})
-                </span>
-              </div>
-              <img
-                src={lastUpload.image.url}
-                alt="Vista previa guardada en CasaHub"
-                className="w-full max-h-64 object-contain rounded-lg bg-canvas"
-              />
-            </div>
-          )}
-        </div>
-      </ResponsiveSheet>
     </div>
   );
 }
