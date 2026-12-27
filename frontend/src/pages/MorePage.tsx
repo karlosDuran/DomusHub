@@ -60,7 +60,7 @@ export function MorePage() {
           title: 'Agente IA Familiar',
           subtitle: 'Consultas reales sobre tu casa con confirmación segura',
           icon: Bot,
-          badge: 'Fase 7'
+          to: '/agente'
         }
       ]
     }

@@ -55,6 +55,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/directorio': 'Directorio',
   '/calendario': 'Calendario',
   '/menu': 'Menú y Recetas',
+  '/agente': 'Agente IA',
   '/mas': 'Más',
   '/admin': 'Administración'
 };
@@ -104,7 +105,7 @@ export function AppShell({ children }: AppShellProps) {
       label: 'Preguntar al Agente',
       hint: 'Consulta caducidades, gastos o menú',
       icon: Bot,
-      to: '/mas'
+      to: '/agente'
     }
   ];
 

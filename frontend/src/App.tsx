@@ -16,6 +16,7 @@ import { BillsPage } from './pages/BillsPage';
 import { DirectoryPage } from './pages/DirectoryPage';
 import { CalendarPage } from './pages/CalendarPage';
 import { MealsPage } from './pages/MealsPage';
+import { AgentPage } from './pages/AgentPage';
 import { MorePage } from './pages/MorePage';
 import { AdminPage } from './pages/AdminPage';
 
@@ -106,6 +107,14 @@ function AppRoutes() {
           element={
             <ProtectedShell>
               <MealsPage />
+            </ProtectedShell>
+          }
+        />
+        <Route
+          path="/agente"
+          element={
+            <ProtectedShell>
+              <AgentPage />
             </ProtectedShell>
           }
         />
