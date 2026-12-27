@@ -12,6 +12,7 @@ import {
 import { toast } from 'sonner';
 import { api, ApiError, Profile, StoredImage } from '../api/client';
 import { inventoryApi, InventorySummary } from '../api/inventory';
+import { ExpenseSummary, receiptsApi } from '../api/receipts';
 import { CutoffInfo, tasksApi } from '../api/tasks';
 import { useAuth } from '../context/AuthContext';
 import { CameraCaptureButton } from '../components/CameraCaptureButton';
@@ -34,6 +35,7 @@ export function HomePage() {
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [cutoffInfo, setCutoffInfo] = useState<CutoffInfo | null>(null);
   const [invSummary, setInvSummary] = useState<InventorySummary | null>(null);
+  const [expSummary, setExpSummary] = useState<ExpenseSummary | null>(null);
   const [cameraSheetOpen, setCameraSheetOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -52,6 +54,7 @@ export function HomePage() {
     api.getProfiles().then(setProfiles).catch(() => {});
     tasksApi.getCutoffInfo().then(setCutoffInfo).catch(() => {});
     inventoryApi.summary().then(setInvSummary).catch(() => {});
+    receiptsApi.summary().then(setExpSummary).catch(() => {});
   }, []);
 
   const { dateLabel, timeLabel, dayProgressPct, remainingLabel } = useMemo(() => {
@@ -139,8 +142,16 @@ export function HomePage() {
     },
     {
       name: 'Gastos',
-      detail: 'Escáner de recibos con IA local y resúmenes',
-      stage: 'Fase 4',
+      detail: expSummary
+        ? `${expSummary.receiptCount} recibos este mes · escáner IA local`
+        : 'Escáner de recibos con IA local y resúmenes',
+      stage: expSummary
+        ? new Intl.NumberFormat('es-MX', {
+            style: 'currency',
+            currency: 'MXN',
+            maximumFractionDigits: 0
+          }).format(expSummary.totalAmount)
+        : 'Activo',
       icon: Receipt,
       to: '/gastos'
     }

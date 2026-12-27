@@ -11,7 +11,7 @@ import { LoginPage } from './pages/LoginPage';
 import { HomePage } from './pages/HomePage';
 import { TasksPage } from './pages/TasksPage';
 import { InventoryPage } from './pages/InventoryPage';
-import { ModulePlaceholderPage } from './pages/ModulePlaceholderPage';
+import { ExpensesPage } from './pages/ExpensesPage';
 import { MorePage } from './pages/MorePage';
 import { AdminPage } from './pages/AdminPage';
 
@@ -69,16 +69,7 @@ function AppRoutes() {
           path="/gastos"
           element={
             <ProtectedShell>
-              <ModulePlaceholderPage
-                title="Escáner de Recibos y Gastos"
-                phase="Fase 4"
-                description="Fotografía tickets con tu RTX 3060 local (gemma-4-12b) para sumar inventario y medir gastos."
-                highlights={[
-                  'Compra con inventario (Súper) y gasto directo con vista previa editable',
-                  'Aprendizaje de alias de tickets y multiplicadores de paquetes (1 × 12)',
-                  'Gráficas por mes, tienda y persona + exportación a CSV'
-                ]}
-              />
+              <ExpensesPage />
             </ProtectedShell>
           }
         />

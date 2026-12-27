@@ -76,7 +76,7 @@ export function AppShell({ children }: AppShellProps) {
       label: 'Escanear recibo',
       hint: 'Lee tickets con IA local y suma inventario',
       icon: Receipt,
-      to: '/gastos'
+      to: '/gastos?scan=inventory'
     },
     {
       label: 'Código de barras',
@@ -94,7 +94,7 @@ export function AppShell({ children }: AppShellProps) {
       label: 'Gasto directo',
       hint: 'Registra un pago sin mover el inventario',
       icon: CreditCard,
-      to: '/gastos'
+      to: '/gastos?scan=direct'
     },
     {
       label: 'Preguntar al Agente',

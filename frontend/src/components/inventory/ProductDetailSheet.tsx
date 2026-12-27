@@ -4,11 +4,14 @@ import {
   Calendar,
   Clock,
   Edit3,
+  ExternalLink,
   History,
   Minus,
   Package,
   Plus,
   ShoppingCart,
+  Store,
+  Tag,
   Trash2
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -22,6 +25,7 @@ import {
   Product,
   shoppingApi
 } from '../../api/inventory';
+import { PriceHistoryResponse, receiptsApi } from '../../api/receipts';
 import { Avatar } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import { ResponsiveSheet } from '../ui/ResponsiveSheet';
@@ -64,9 +68,11 @@ export function ProductDetailSheet({
   onMutated
 }: ProductDetailSheetProps) {
   const [liveProduct, setLiveProduct] = useState<Product | null>(product);
-  const [tab, setTab] = useState<'summary' | 'logs'>('summary');
+  const [tab, setTab] = useState<'summary' | 'prices' | 'logs'>('summary');
   const [logs, setLogs] = useState<InventoryLog[]>([]);
   const [loadingLogs, setLoadingLogs] = useState(false);
+  const [priceHistory, setPriceHistory] = useState<PriceHistoryResponse | null>(null);
+  const [loadingPrices, setLoadingPrices] = useState(false);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -76,11 +82,17 @@ export function ProductDetailSheet({
       setTab('summary');
       setNote('');
       setLoadingLogs(true);
+      setLoadingPrices(true);
       inventoryApi
         .logs(product.id)
         .then(setLogs)
         .catch(() => setLogs([]))
         .finally(() => setLoadingLogs(false));
+      receiptsApi
+        .priceHistory(product.id)
+        .then(setPriceHistory)
+        .catch(() => setPriceHistory(null))
+        .finally(() => setLoadingPrices(false));
     }
   }, [product?.id]);
 
@@ -172,6 +184,12 @@ export function ProductDetailSheet({
                 icon: <Package className="w-4 h-4" />
               },
               {
+                value: 'prices',
+                label: 'Precios',
+                count: priceHistory?.entries.length,
+                icon: <Tag className="w-4 h-4" />
+              },
+              {
                 value: 'logs',
                 label: 'Historial',
                 count: logs.length,
@@ -180,7 +198,7 @@ export function ProductDetailSheet({
             ]}
           />
 
-          {tab === 'summary' ? (
+          {tab === 'summary' && (
             <div className="space-y-5">
               {/* Stock Spotlight & Quick Steppers */}
               <div className="p-4 sm:p-5 rounded-2xl bg-subtle/70 border border-line space-y-4">
@@ -198,7 +216,9 @@ export function ProductDetailSheet({
                   </div>
 
                   <div className="text-right text-[12.5px] text-ink-muted space-y-1 tabular-nums">
-                    <div>Mínimo: {formatQty(liveProduct.minStock)} {liveProduct.unit}</div>
+                    <div>
+                      Mínimo: {formatQty(liveProduct.minStock)} {liveProduct.unit}
+                    </div>
                     {liveProduct.expiryDate && (
                       <div className="inline-flex items-center gap-1 text-ink">
                         <Calendar className="w-3.5 h-3.5 text-ink-subtle" />
@@ -269,7 +289,6 @@ export function ProductDetailSheet({
                 </div>
               )}
 
-              {/* Action Row */}
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <Button
                   type="button"
@@ -310,7 +329,103 @@ export function ProductDetailSheet({
                 </Button>
               </div>
             </div>
-          ) : (
+          )}
+
+          {tab === 'prices' && (
+            <div className="space-y-4">
+              {loadingPrices ? (
+                <div className="h-24 rounded-xl bg-subtle animate-pulse" />
+              ) : !priceHistory || priceHistory.entries.length === 0 ? (
+                <div className="p-6 rounded-2xl bg-subtle/50 border border-line text-center space-y-2">
+                  <Tag className="w-6 h-6 mx-auto text-ink-subtle" />
+                  <div className="text-[14px] font-semibold text-ink">
+                    Sin historial de precios todavía
+                  </div>
+                  <p className="text-[12.5px] text-ink-muted">
+                    Cada vez que escanees un ticket de Chedraui, Walmart u otra tienda, guardaremos aquí el comparador automático.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div className="grid grid-cols-3 gap-2.5 tabular-nums">
+                    <div className="p-3 rounded-xl bg-subtle border border-line">
+                      <div className="text-[11px] text-ink-subtle">Último precio</div>
+                      <div className="text-[17px] font-bold text-ink">
+                        ${priceHistory.latestPrice?.toFixed(2)}/{priceHistory.unit}
+                      </div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-subtle border border-line">
+                      <div className="text-[11px] text-ink-subtle">Promedio</div>
+                      <div className="text-[17px] font-bold text-ink">
+                        ${priceHistory.averagePrice?.toFixed(2)}
+                      </div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-ok-soft border border-ok/25">
+                      <div className="text-[11px] text-ok">Más barato</div>
+                      <div className="text-[14px] font-bold text-ok truncate">
+                        {priceHistory.cheapestStore}
+                      </div>
+                    </div>
+                  </div>
+
+                  {priceHistory.byStore.length > 0 && (
+                    <div className="rounded-xl border border-line divide-y divide-line overflow-hidden bg-surface">
+                      {priceHistory.byStore.map((st) => (
+                        <div
+                          key={st.storeName}
+                          className="px-3.5 py-2.5 flex items-center justify-between gap-2 text-[13px]"
+                        >
+                          <span className="font-semibold text-ink flex items-center gap-1.5">
+                            <Store className="w-3.5 h-3.5 text-ink-subtle" />
+                            {st.storeName}
+                            <span className="text-[11.5px] text-ink-subtle font-normal">
+                              ({st.purchases}×)
+                            </span>
+                          </span>
+                          <span className="tabular-nums text-ink-muted">
+                            Mín. <strong className="text-ink">${st.minPrice.toFixed(2)}</strong> · Prom. ${st.avgPrice.toFixed(2)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="space-y-1.5">
+                    <div className="text-[12px] font-semibold text-ink-muted">
+                      Compras registradas
+                    </div>
+                    {priceHistory.entries.slice(0, 10).map((e, idx) => (
+                      <div
+                        key={`${e.receiptId}-${idx}`}
+                        className="px-3.5 py-2.5 rounded-xl bg-subtle/50 border border-line flex items-center justify-between text-[13px] tabular-nums"
+                      >
+                        <div>
+                          <span className="font-semibold text-ink">{e.storeName}</span>
+                          <span className="text-ink-subtle ml-2 text-[12px]">{e.purchaseDate}</span>
+                        </div>
+                        <span className="font-bold text-ink">
+                          ${e.effectiveUnitPrice.toFixed(2)}/{priceHistory.unit}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {/* Direct web lookup shortcut for Chedraui */}
+              <a
+                href={`https://www.chedraui.com.mx/${encodeURIComponent(liveProduct.barcode || liveProduct.name)}?_q=${encodeURIComponent(liveProduct.barcode || liveProduct.name)}&map=ft`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pressable w-full min-h-[44px] px-4 rounded-xl bg-subtle border border-line hover:border-line-strong text-[13px] font-semibold text-ink flex items-center justify-center gap-2"
+              >
+                <ExternalLink className="w-4 h-4 text-ink-muted" />
+                <span>Consultar precio actual en Chedraui.com.mx</span>
+              </a>
+            </div>
+          )}
+
+          {tab === 'logs' && (
             <div className="space-y-2.5">
               {loadingLogs ? (
                 <div className="h-24 rounded-xl bg-subtle animate-pulse" />
@@ -355,7 +470,8 @@ export function ProductDetailSheet({
                         <div className="flex items-center justify-between gap-2 text-[12px] text-ink-muted mt-0.5">
                           <span className="truncate">
                             {entry.actor ? `${entry.actor.name} · ` : ''}
-                            {entry.note || `Quedaron ${formatQty(entry.quantityAfter)} ${liveProduct.unit}`}
+                            {entry.note ||
+                              `Quedaron ${formatQty(entry.quantityAfter)} ${liveProduct.unit}`}
                           </span>
                           <span className="text-[11px] text-ink-subtle tabular-nums shrink-0">
                             {formatDateTime(entry.createdAt)}

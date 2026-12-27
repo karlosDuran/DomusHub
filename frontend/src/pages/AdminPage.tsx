@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Edit3, Plus, Save, Settings, Shield, Users } from 'lucide-react';
+import { Check, Cpu, Edit3, Plus, Save, Settings, Shield, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { AdminUser, api, ApiError, UserRole } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { AiLabView } from '../components/admin/AiLabView';
 import { Avatar } from '../components/ui/Avatar';
 import { Button } from '../components/ui/Button';
 import { ResponsiveSheet } from '../components/ui/ResponsiveSheet';
@@ -26,7 +27,7 @@ const INPUT_CLASS =
 
 export function AdminPage() {
   const { user, refreshMe } = useAuth();
-  const [tab, setTab] = useState<'users' | 'settings'>('users');
+  const [tab, setTab] = useState<'users' | 'ai' | 'settings'>('users');
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [settings, setSettings] = useState<Record<string, unknown>>({});
   const [loading, setLoading] = useState(true);
@@ -172,13 +173,18 @@ export function AdminPage() {
           value={tab}
           onValueChange={setTab}
           layoutId="admin-tabs-pill"
-          className="sm:w-72"
+          className="sm:w-[360px]"
           options={[
             {
               value: 'users',
               label: 'Perfiles',
               count: users.length,
               icon: <Users className="w-4 h-4" />
+            },
+            {
+              value: 'ai',
+              label: 'Lab IA',
+              icon: <Cpu className="w-4 h-4" />
             },
             {
               value: 'settings',
@@ -250,6 +256,8 @@ export function AdminPage() {
             ))}
           </div>
         </div>
+      ) : tab === 'ai' ? (
+        <AiLabView />
       ) : (
         <form onSubmit={handleSaveSettings} className="surface-card p-5 sm:p-6 rounded-2xl space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

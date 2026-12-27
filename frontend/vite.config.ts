@@ -63,6 +63,7 @@ export default defineConfig({
         manualChunks: {
           'vendor-react': ['react', 'react-dom', 'react-router-dom'],
           'vendor-motion': ['motion'],
+          'vendor-charts': ['recharts'],
           'vendor-ui': [
             'vaul',
             'sonner',
