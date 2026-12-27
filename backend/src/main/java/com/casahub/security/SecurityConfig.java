@@ -64,7 +64,8 @@ public class SecurityConfig {
                                 "/api/health",
                                 "/api/auth/profiles",
                                 "/api/auth/login",
-                                "/api/auth/logout"
+                                "/api/auth/logout",
+                                "/api/internal/backup-report"
                         ).permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/**").authenticated()

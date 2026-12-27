@@ -19,6 +19,7 @@ public record CasaHubProperties(
 
     public record Storage(
             String uploadsDir,
+            String hostMetricsFile,
             int maxDimension,
             double jpegQuality
     ) {}
