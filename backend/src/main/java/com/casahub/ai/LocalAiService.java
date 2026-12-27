@@ -222,7 +222,7 @@ public class LocalAiService {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("model", model);
         body.put("temperature", temperature);
-        body.put("max_tokens", 2048);
+        body.put("max_tokens", 4096);
         if (useJsonResponseFormat) {
             body.put("response_format", Map.of("type", "json_object"));
         }
@@ -594,7 +594,7 @@ public class LocalAiService {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("model", model);
         body.put("temperature", 0.2);
-        body.put("max_tokens", 1024);
+        body.put("max_tokens", 4096);
         body.put("messages", messages);
         if (includeTools && tools != null && !tools.isEmpty()) {
             body.put("tools", tools);
