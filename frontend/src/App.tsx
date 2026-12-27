@@ -14,6 +14,7 @@ import { InventoryPage } from './pages/InventoryPage';
 import { ExpensesPage } from './pages/ExpensesPage';
 import { BillsPage } from './pages/BillsPage';
 import { DirectoryPage } from './pages/DirectoryPage';
+import { CalendarPage } from './pages/CalendarPage';
 import { MorePage } from './pages/MorePage';
 import { AdminPage } from './pages/AdminPage';
 
@@ -88,6 +89,14 @@ function AppRoutes() {
           element={
             <ProtectedShell>
               <DirectoryPage />
+            </ProtectedShell>
+          }
+        />
+        <Route
+          path="/calendario"
+          element={
+            <ProtectedShell>
+              <CalendarPage />
             </ProtectedShell>
           }
         />

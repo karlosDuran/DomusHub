@@ -48,7 +48,7 @@ export function MorePage() {
           title: 'Calendario Familiar',
           subtitle: 'Horarios fijos, salidas y espacios libres de los 7',
           icon: Calendar,
-          badge: 'Fase 6'
+          to: '/calendario'
         },
         {
           title: 'Menú Semanal y Recetario',

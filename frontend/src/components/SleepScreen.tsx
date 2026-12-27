@@ -56,7 +56,7 @@ export function SleepScreen() {
               title: 'Agenda de Hoy (Offline)',
               subtitle: 'Última sincronización guardada',
               icon: Calendar,
-              path: '/'
+              path: '/calendario'
             }
           ].map(({ title, subtitle, icon: Icon, path }) => (
             <button

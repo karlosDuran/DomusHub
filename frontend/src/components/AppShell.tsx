@@ -53,6 +53,8 @@ const ROUTE_TITLES: Record<string, string> = {
   '/gastos': 'Gastos',
   '/servicios': 'Servicios y CFE',
   '/directorio': 'Directorio',
+  '/calendario': 'Calendario',
+  '/menu': 'Menú y Recetas',
   '/mas': 'Más',
   '/admin': 'Administración'
 };
