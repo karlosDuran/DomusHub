@@ -12,6 +12,7 @@ import { HomePage } from './pages/HomePage';
 import { TasksPage } from './pages/TasksPage';
 import { InventoryPage } from './pages/InventoryPage';
 import { ExpensesPage } from './pages/ExpensesPage';
+import { BillsPage } from './pages/BillsPage';
 import { MorePage } from './pages/MorePage';
 import { AdminPage } from './pages/AdminPage';
 
@@ -70,6 +71,14 @@ function AppRoutes() {
           element={
             <ProtectedShell>
               <ExpensesPage />
+            </ProtectedShell>
+          }
+        />
+        <Route
+          path="/servicios"
+          element={
+            <ProtectedShell>
+              <BillsPage />
             </ProtectedShell>
           }
         />
