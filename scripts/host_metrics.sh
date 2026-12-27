@@ -125,8 +125,9 @@ try:
 except Exception:
     pass
 
-# 3. Disk SSD (/)
-st = os.statvfs("/")
+# 3. Disk SSD (/mnt/ssd if mounted, else /)
+disk_mount = "/mnt/ssd" if os.path.ismount("/mnt/ssd") else "/"
+st = os.statvfs(disk_mount)
 total_gb = round((st.f_blocks * st.f_frsize) / (1024 ** 3), 1)
 free_gb = round((st.f_bavail * st.f_frsize) / (1024 ** 3), 1)
 used_gb = round(max(0.0, total_gb - free_gb), 1)
@@ -145,7 +146,7 @@ payload = {
         "uptime_seconds": uptime_seconds,
     },
     "disk": {
-        "mount": "/",
+        "mount": disk_mount,
         "used_gb": used_gb,
         "total_gb": total_gb,
         "free_gb": free_gb,
