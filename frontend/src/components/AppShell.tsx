@@ -82,7 +82,7 @@ export function AppShell({ children }: AppShellProps) {
       label: 'Código de barras',
       hint: 'Descuenta o agrega productos en segundos',
       icon: ScanBarcode,
-      to: '/inventario'
+      to: '/inventario?scan=1'
     },
     {
       label: 'Nueva tarea',

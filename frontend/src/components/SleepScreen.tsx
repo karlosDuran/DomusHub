@@ -44,7 +44,7 @@ export function SleepScreen() {
               title: 'Lista de Compras (Offline)',
               subtitle: 'Disponible sin señal dentro del súper',
               icon: ShoppingCart,
-              path: '/inventario'
+              path: '/inventario?tab=shopping'
             },
             {
               title: 'Directorio de Casa (Offline)',

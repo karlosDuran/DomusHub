@@ -22,6 +22,7 @@ import { BarcodeScannerSheet } from '../components/inventory/BarcodeScannerSheet
 import { ProductCard } from '../components/inventory/ProductCard';
 import { ProductDetailSheet } from '../components/inventory/ProductDetailSheet';
 import { ProductFormSheet } from '../components/inventory/ProductFormSheet';
+import { ShoppingListView } from '../components/inventory/ShoppingListView';
 import { Button } from '../components/ui/Button';
 import { SegmentedTabs } from '../components/ui/SegmentedTabs';
 
@@ -312,9 +313,7 @@ export function InventoryPage() {
           )}
         </div>
       ) : (
-        <div className="surface-card rounded-2xl p-6 text-center text-[14px] text-ink-muted">
-          Cargando Lista de Compras offline...
-        </div>
+        <ShoppingListView onInventoryUpdated={loadInventory} />
       )}
 
       {/* Sheets */}

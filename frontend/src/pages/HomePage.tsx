@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { api, ApiError, Profile, StoredImage } from '../api/client';
+import { inventoryApi, InventorySummary } from '../api/inventory';
 import { CutoffInfo, tasksApi } from '../api/tasks';
 import { useAuth } from '../context/AuthContext';
 import { CameraCaptureButton } from '../components/CameraCaptureButton';
@@ -32,6 +33,7 @@ export function HomePage() {
   const [now, setNow] = useState(() => new Date());
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [cutoffInfo, setCutoffInfo] = useState<CutoffInfo | null>(null);
+  const [invSummary, setInvSummary] = useState<InventorySummary | null>(null);
   const [cameraSheetOpen, setCameraSheetOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -49,6 +51,7 @@ export function HomePage() {
   useEffect(() => {
     api.getProfiles().then(setProfiles).catch(() => {});
     tasksApi.getCutoffInfo().then(setCutoffInfo).catch(() => {});
+    inventoryApi.summary().then(setInvSummary).catch(() => {});
   }, []);
 
   const { dateLabel, timeLabel, dayProgressPct, remainingLabel } = useMemo(() => {
@@ -123,8 +126,14 @@ export function HomePage() {
     },
     {
       name: 'Inventario',
-      detail: 'Código de barras, caducidad y lista offline',
-      stage: 'Fase 3',
+      detail: invSummary
+        ? `${invSummary.totalProducts} productos · ${invSummary.lowStockCount} stock bajo · ${invSummary.shoppingPendingCount} en compras`
+        : 'Código de barras, caducidad y lista offline',
+      stage: invSummary
+        ? invSummary.expiredCount + invSummary.expiringWithin7DaysCount > 0
+          ? `${invSummary.expiredCount + invSummary.expiringWithin7DaysCount} caduc.`
+          : `${invSummary.shoppingPendingCount} compras`
+        : 'Activo',
       icon: Package,
       to: '/inventario'
     },
