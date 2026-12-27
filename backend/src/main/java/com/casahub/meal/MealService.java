@@ -289,7 +289,7 @@ public class MealService {
 
         for (AggregatedNeed need : aggregated.values()) {
             Product product = need.productId != null ? products.get(need.productId) : null;
-            BigDecimal inStock = product != null ? product.getCurrentQuantity() : BigDecimal.ZERO;
+            BigDecimal inStock = product != null ? product.getQuantity() : BigDecimal.ZERO;
             BigDecimal missing = need.required.subtract(inStock).setScale(2, RoundingMode.CEILING);
             if (missing.compareTo(BigDecimal.ZERO) <= 0) {
                 continue;
@@ -408,7 +408,7 @@ public class MealService {
 
             if (p != null) {
                 linkedCount++;
-                currentStock = p.getCurrentQuantity();
+                currentStock = p.getQuantity();
                 BigDecimal diff = ing.getQuantity().subtract(currentStock);
                 if (diff.compareTo(BigDecimal.ZERO) <= 0) {
                     inStock = true;
